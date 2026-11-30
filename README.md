@@ -1,0 +1,33 @@
+# Stars Admin Web
+
+Stars Admin Web 是基于 SoybeanAdmin 2.3（Naive UI 版）的后台管理前端。项目使用 Vue 3、TypeScript、Vite 8（通过 Vite+）、Pinia、Vue Router 和 UnoCSS，依赖由 pnpm workspace 管理。
+
+## 本地开发
+
+建议使用 Node.js 24.11 或更新的 24.x 版本，pnpm 使用 `package.json` 锁定的 `12.23.0`。
+
+```bash
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+开发服务器默认地址为 `http://localhost:9527`。`pnpm dev` 加载 `.env.test`，`pnpm dev:prod` 加载 `.env.prod`。两套配置当前均指向模板的 Apifox Mock。联调时可在 `.env.test.local` 中覆盖 `VITE_SERVICE_BASE_URL`。
+
+## 常用命令
+
+| 命令              | 用途                                                         |
+| ----------------- | ------------------------------------------------------------ |
+| `pnpm typecheck`  | 检查 TypeScript 和 Vue 类型                                  |
+| `pnpm lint`       | 检查并自动修复代码                                           |
+| `pnpm fmt`        | 格式化项目文件                                               |
+| `pnpm build`      | 生成生产构建                                                 |
+| `pnpm build:test` | 生成测试环境构建                                             |
+| `pnpm preview`    | 在 `http://localhost:9725` 预览 `dist/` 中的最近一次构建结果 |
+
+## 开发文档
+
+- [项目开发约定](./AGENTS.md)
+- [SoybeanAdmin 官方指南](https://docs.soybeanjs.cn/zh/guide/intro.html)
+- [SoybeanAdmin 代码规范](https://docs.soybeanjs.cn/zh/standard/)
+
+项目使用 [MIT 许可证](./LICENSE)。
