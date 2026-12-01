@@ -17,11 +17,7 @@ function getOptions(field: Field) {
 
 <template>
   <template v-for="field in fields" :key="field.key">
-    <NFormItem
-      v-if="!field.visible || field.visible(values)"
-      :label="$t(`stars.fields.${field.key}`)"
-      :required="field.required"
-    >
+    <NFormItem :label="$t(`stars.fields.${field.key}`)" :required="field.required">
       <NInputNumber
         v-if="field.kind === 'number'"
         v-model:value="values[field.key] as number | null"
@@ -45,15 +41,8 @@ function getOptions(field: Field) {
       <NInput
         v-else
         v-model:value="values[field.key] as string | null"
-        :type="
-          field.kind === 'json'
-            ? 'textarea'
-            : field.kind === 'textarea' || field.kind === 'password'
-              ? field.kind
-              : 'text'
-        "
+        :type="field.kind === 'textarea' || field.kind === 'password' ? field.kind : 'text'"
         :disabled="field.disabled?.(row ?? null)"
-        :autosize="field.kind === 'json' ? { minRows: 6, maxRows: 18 } : undefined"
       />
     </NFormItem>
   </template>

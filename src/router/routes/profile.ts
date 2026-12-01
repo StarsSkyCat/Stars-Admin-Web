@@ -1,52 +1,28 @@
 import type { ElegantConstRoute } from '@elegant-router/types';
+import locales from '@/locales/locale';
 
-interface ManagedPage {
-  path: string;
+export interface PageRouteOptions {
   aliases?: string[];
-  title: string;
   permissions?: string[];
 }
 
-const managedPages: Record<string, ManagedPage> = {
-  system_users: { path: '/system/users', aliases: ['/system/user'], title: '用户管理', permissions: ['sys:user:list'] },
-  system_departments: {
-    path: '/system/departments',
-    aliases: ['/system/dept'],
-    title: '部门管理',
-    permissions: ['sys:dept:list']
-  },
-  system_role: { path: '/system/role', title: '角色管理' },
-  system_menu: { path: '/system/menu', title: '菜单管理' },
-  system_post: { path: '/system/post', title: '岗位管理' },
-  system_dict: { path: '/system/dict', title: '字典管理' },
-  system_config: { path: '/system/config', title: '参数管理' },
-  system_file: {
-    path: '/system/file',
-    title: '文件管理',
-    permissions: ['sys:file:add', 'sys:file:get', 'sys:file:remove']
-  },
-  system_audit: { path: '/system/audit', title: '日志审计' },
-  job_task: { path: '/job/task', title: '定时任务' },
-  job_log: { path: '/job/log', title: '任务日志' },
-  gen_table: { path: '/gen/table', title: '代码生成' }
-};
+const pageOptions = import.meta.glob<PageRouteOptions>('/src/views/**/route.ts', { import: 'default', eager: true });
+const defaultTitles: Partial<Record<string, string>> = locales['zh-CN'].route;
 
-const managedGroups = new Map([
-  ['/system', '系统管理'],
-  ['/job', '任务调度'],
-  ['/gen', '开发工具']
-]);
-
-export function getManagedAliases(name: string) {
-  return managedPages[name]?.aliases;
+export function getPageRouteOptions(name: string) {
+  return pageOptions[`/src/views/${name.replaceAll('_', '/')}/route.ts`];
 }
 
-export function isManagedRoutePath(path: string) {
-  const normalized = path.toLowerCase().replace(/\/+$/, '');
-  return (
-    managedGroups.has(normalized) ||
-    Object.values(managedPages).some(page => page.path === normalized || page.aliases?.includes(normalized))
-  );
+function normalizeMenuPath(path: string) {
+  return `/${path
+    .trim()
+    .replace(/^\/+|\/+$/g, '')
+    .toLowerCase()}`;
+}
+
+function getMenuI18nKey(route: ElegantConstRoute, menuName?: string) {
+  const defaultTitle = Object.hasOwn(defaultTitles, route.name) && defaultTitles[route.name];
+  return defaultTitle && (menuName === undefined || menuName === defaultTitle) ? route.meta?.i18nKey : null;
 }
 
 interface MenuEntry {
@@ -56,24 +32,29 @@ interface MenuEntry {
 }
 
 function indexMenus(nodes: Api.Auth.Menu[]) {
-  const entries = new Map<string, MenuEntry>();
+  const directories = new Map<string, MenuEntry>();
+  const pages = new Map<string, MenuEntry>();
   let sequence = 0;
 
   function visit(group: Api.Auth.Menu[], parentVisible: boolean) {
     for (const node of group) {
       const entry = { node, visible: parentVisible && node.visible, sequence: sequence++ };
-      if (node.path && !entries.has(node.path)) entries.set(node.path, entry);
-      if (node.component && !entries.has(node.component)) entries.set(node.component, entry);
+      const entries = node.type === 1 ? directories : pages;
+      for (const path of [node.path, node.component]) {
+        if (!path?.trim()) continue;
+        const key = normalizeMenuPath(path);
+        if (!entries.has(key)) entries.set(key, entry);
+      }
       visit(node.children ?? [], entry.visible);
     }
   }
 
   visit(nodes, true);
-  return entries;
+  return { directories, pages };
 }
 
 export function getProfileRoutes(routes: ElegantConstRoute[], profile: Api.Auth.Profile): ElegantConstRoute[] {
-  const entries = indexMenus(profile.menus);
+  const { directories, pages } = indexMenus(profile.menus);
   const admin = profile.roleIds.includes('1');
   const permissions = new Set(profile.permissions);
 
@@ -86,8 +67,7 @@ export function getProfileRoutes(routes: ElegantConstRoute[], profile: Api.Auth.
     if (route.children?.length) {
       const children = route.children.flatMap(filter);
       if (!children.length) return [];
-      const group = entries.get(route.path);
-      const customTitle = group?.node.name && group.node.name !== managedGroups.get(route.path);
+      const group = directories.get(normalizeMenuPath(route.path));
       const firstChild = children.reduce((first, child) =>
         (child.meta?.menuSequence ?? Infinity) < (first.meta?.menuSequence ?? Infinity) ? child : first
       );
@@ -98,7 +78,7 @@ export function getProfileRoutes(routes: ElegantConstRoute[], profile: Api.Auth.
           meta: {
             ...route.meta,
             title: group?.node.name || String(route.name),
-            i18nKey: customTitle ? null : route.meta?.i18nKey,
+            i18nKey: getMenuI18nKey(route, group?.node.name),
             hideInMenu: !children.some(child => !child.meta?.hideInMenu),
             icon: group?.node.icon || route.meta?.icon,
             order: group?.node.sort ?? firstChild.meta?.order,
@@ -108,13 +88,14 @@ export function getProfileRoutes(routes: ElegantConstRoute[], profile: Api.Auth.
       ];
     }
 
-    const page = managedPages[route.name];
-    if (!page || (!admin && !page.permissions?.some(code => permissions.has(code)))) return [];
-    const menu =
-      entries.get(page.path) ??
-      entries.get(`${page.path}/index`) ??
-      page.aliases?.map(alias => entries.get(alias)).find(Boolean);
-    if (menu?.node.type !== 2) return [];
+    const options = getPageRouteOptions(route.name);
+    if (!admin && !options?.permissions?.some(code => permissions.has(code))) return [];
+    const paths = [route.path, ...(options?.aliases ?? [])];
+    const menu = paths
+      .map(normalizeMenuPath)
+      .map(path => pages.get(path) ?? pages.get(`${path}/index`))
+      .find(Boolean);
+    if (!menu) return [];
     const { node } = menu;
     return [
       {
@@ -122,7 +103,7 @@ export function getProfileRoutes(routes: ElegantConstRoute[], profile: Api.Auth.
         meta: {
           ...route.meta,
           title: node.name,
-          i18nKey: node.name === page.title ? route.meta?.i18nKey : null,
+          i18nKey: getMenuI18nKey(route, node.name),
           icon: node.icon || route.meta?.icon,
           order: node.sort,
           menuSequence: menu.sequence,

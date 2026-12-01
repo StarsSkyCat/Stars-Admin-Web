@@ -238,9 +238,7 @@
     "system_audit": "Audit",
     "job": "Scheduling",
     "job_task": "Scheduled tasks",
-    "job_log": "Task logs",
-    "gen": "Development tools",
-    "gen_table": "Code generation"
+    "job_log": "Task logs"
   },
   "page": {
     "login": {
@@ -434,18 +432,7 @@
       "misfirePolicy": "Misfire policy",
       "concurrent": "Allow concurrent runs",
       "startedAt": "Started",
-      "errorCode": "Error code",
-      "tableName": "Table name",
-      "tableComment": "Table comment",
-      "moduleName": "Module name",
-      "featureName": "Feature name",
-      "businessName": "Business name",
-      "author": "Author",
-      "scopeMode": "Scope mode",
-      "departmentColumn": "Department column",
-      "ownerColumn": "Owner column",
-      "columns": "Column configuration (JSON)",
-      "syncedAt": "Synced at"
+      "errorCode": "Error code"
     },
     "actions": {
       "confirmOperation": "Confirm this operation?",
@@ -457,7 +444,6 @@
       "posts": "Assign posts",
       "menuGrant": "Grant menus",
       "scope": "Data scope",
-      "invalidJson": "Enter valid JSON",
       "batchLimit": "Select up to 100 items",
       "refreshCache": "Refresh cache",
       "export": "Export",
@@ -476,10 +462,6 @@
       "cronPreview": "Preview run times",
       "queued": "Task queued. Check the log for the result.",
       "skipped": "Run skipped.",
-      "importTables": "Import database tables",
-      "syncSchema": "Sync schema",
-      "previewCode": "Preview code",
-      "downloadZip": "Download ZIP",
       "configurePermissions": "Configure permissions"
     },
     "options": {
@@ -503,8 +485,6 @@
       "self": "Self only",
       "runOnce": "Run once",
       "nextSchedule": "Wait for next scheduled run",
-      "admin": "Admin only",
-      "mapped": "Mapped scope",
       "taskSkipped": "Skipped",
       "taskTimeout": "Timed out",
       "taskCanceled": "Canceled",

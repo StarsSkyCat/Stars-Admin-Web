@@ -209,7 +209,6 @@ function resetFilters() {
 
 function initialValue(field: Field, source: Input): FieldValue {
   const value = source[field.key];
-  if (field.kind === 'json') return value === undefined ? (field.default ?? '') : JSON.stringify(value, null, 2);
   if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean' || value === null)
     return value;
   if (Array.isArray(value)) return value.filter(item => typeof item === 'string' || typeof item === 'number');
@@ -257,7 +256,6 @@ async function showDetails(row: Row) {
 function buildInput() {
   const input: Input = {};
   for (const field of fields.value) {
-    if (field.visible && !field.visible(values.value)) continue;
     const value = values.value[field.key];
     const empty =
       value === null ||
@@ -276,14 +274,7 @@ function buildInput() {
       window.$message?.warning($t('stars.auth.passwordLength'));
       return null;
     }
-    if (field.kind === 'json' && !empty) {
-      try {
-        input[field.key] = JSON.parse(String(value));
-      } catch {
-        window.$message?.warning($t('stars.actions.invalidJson'));
-        return null;
-      }
-    } else if (!empty || Array.isArray(value)) {
+    if (!empty || Array.isArray(value)) {
       input[field.key] = value;
     } else if (field.nullable) {
       input[field.key] = null;

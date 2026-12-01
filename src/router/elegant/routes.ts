@@ -40,26 +40,6 @@ export const generatedRoutes: GeneratedRoute[] = [
     }
   },
   {
-    name: 'gen',
-    path: '/gen',
-    component: 'layout.base',
-    meta: {
-      title: 'gen',
-      i18nKey: 'route.gen'
-    },
-    children: [
-      {
-        name: 'gen_table',
-        path: '/gen/table',
-        component: 'view.gen_table',
-        meta: {
-          title: 'gen_table',
-          i18nKey: 'route.gen_table'
-        }
-      }
-    ]
-  },
-  {
     name: 'home',
     path: '/home',
     component: 'layout.base$view.home',

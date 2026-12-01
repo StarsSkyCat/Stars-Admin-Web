@@ -2,6 +2,7 @@ import type { Router } from 'vue-router';
 import { useAuthStore } from '@/store/modules/auth';
 import { getSession } from '@/store/modules/auth/shared';
 import { useRouteStore } from '@/store/modules/route';
+import { isLocalAuthRoutePath } from '../routes';
 
 export function createRouteGuard(router: Router) {
   router.beforeEach(async to => {
@@ -40,7 +41,7 @@ export function createRouteGuard(router: Router) {
       return { path: to.path, query: to.query, hash: to.hash, replace: true };
     }
 
-    if (to.name === 'not-found' && routes.getIsAuthRouteExist(to.path)) return { name: '403' };
+    if (to.name === 'not-found' && isLocalAuthRoutePath(to.path)) return { name: '403' };
     return true;
   });
 }

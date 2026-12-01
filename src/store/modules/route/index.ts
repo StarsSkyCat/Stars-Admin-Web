@@ -5,8 +5,8 @@ import type { ElegantConstRoute, RouteKey } from '@elegant-router/types';
 import { useBoolean } from '@sa/hooks';
 import { router } from '@/router';
 import { SetupStoreId } from '@/enum';
-import { createStaticRoutes, getAuthVueRoutes } from '@/router/routes';
-import { getProfileRoutes, isManagedRoutePath } from '@/router/routes/profile';
+import { getAuthVueRoutes, getLocalRoutes } from '@/router/routes';
+import { getProfileRoutes } from '@/router/routes/profile';
 import { useAuthStore } from '../auth';
 import { useTabStore } from '../tab';
 import {
@@ -111,14 +111,14 @@ export const useRouteStore = defineStore(SetupStoreId.Route, () => {
 
   function initConstantRoute() {
     if (isInitConstantRoute.value) return;
-    constantRoutes.value = createStaticRoutes().constantRoutes;
+    constantRoutes.value = getLocalRoutes().constantRoutes;
     handleConstantAndAuthRoutes();
     setIsInitConstantRoute(true);
   }
 
   function syncProfileRoutes() {
     if (!authStore.profile) return false;
-    const eligible = getProfileRoutes(createStaticRoutes().authRoutes, authStore.profile);
+    const eligible = getProfileRoutes(getLocalRoutes().authRoutes, authStore.profile);
     const nextKey = JSON.stringify(eligible);
     if (nextKey === profileRoutesKey) return false;
     profileRoutesKey = nextKey;
@@ -167,10 +167,6 @@ export const useRouteStore = defineStore(SetupStoreId.Route, () => {
     removeRouteFns.push(fn);
   }
 
-  function getIsAuthRouteExist(path: string) {
-    return isManagedRoutePath(path);
-  }
-
   /**
    * Get selected menu key path
    *
@@ -195,7 +191,6 @@ export const useRouteStore = defineStore(SetupStoreId.Route, () => {
     syncProfileRoutes,
     markRouteRefresh,
     isCurrentRouteRefresh,
-    getIsAuthRouteExist,
     getSelectedMenuKeyPath
   };
 });

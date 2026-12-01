@@ -238,9 +238,7 @@
     "system_audit": "日志审计",
     "job": "任务调度",
     "job_task": "定时任务",
-    "job_log": "任务日志",
-    "gen": "开发工具",
-    "gen_table": "代码生成"
+    "job_log": "任务日志"
   },
   "page": {
     "login": {
@@ -434,18 +432,7 @@
       "misfirePolicy": "错过触发时的动作",
       "concurrent": "允许并发",
       "startedAt": "开始时间",
-      "errorCode": "错误码",
-      "tableName": "表名",
-      "tableComment": "表注释",
-      "moduleName": "模块名称",
-      "featureName": "功能名称",
-      "businessName": "业务名称",
-      "author": "作者",
-      "scopeMode": "生成范围",
-      "departmentColumn": "部门映射列",
-      "ownerColumn": "所有者映射列",
-      "columns": "字段配置（JSON）",
-      "syncedAt": "同步时间"
+      "errorCode": "错误码"
     },
     "actions": {
       "confirmOperation": "确认执行此操作？",
@@ -457,7 +444,6 @@
       "posts": "分配岗位",
       "menuGrant": "菜单授权",
       "scope": "数据范围",
-      "invalidJson": "请检查 JSON 格式",
       "batchLimit": "每次最多处理 100 项",
       "refreshCache": "刷新缓存",
       "export": "导出",
@@ -476,10 +462,6 @@
       "cronPreview": "预览触发时间",
       "queued": "任务已投递，请在执行日志查看结果",
       "skipped": "本次任务执行已跳过",
-      "importTables": "导入数据库表",
-      "syncSchema": "同步表结构",
-      "previewCode": "预览代码",
-      "downloadZip": "下载 ZIP",
       "configurePermissions": "设置权限"
     },
     "options": {
@@ -503,8 +485,6 @@
       "self": "仅本人",
       "runOnce": "补跑一次",
       "nextSchedule": "等待下次计划",
-      "admin": "仅管理员",
-      "mapped": "按数据列映射",
       "taskSkipped": "已跳过",
       "taskTimeout": "超时",
       "taskCanceled": "已取消",

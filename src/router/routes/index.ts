@@ -1,9 +1,10 @@
+import { START_LOCATION, createRouterMatcher } from 'vue-router';
 import type { RouteRecordRaw } from 'vue-router';
 import type { CustomRoute, ElegantConstRoute, ElegantRoute } from '@elegant-router/types';
 import { layouts, views } from '../elegant/imports';
 import { generatedRoutes } from '../elegant/routes';
 import { transformElegantRoutesToVueRoutes } from '../elegant/transform';
-import { getManagedAliases } from './profile';
+import { getPageRouteOptions } from './profile';
 
 /**
  * custom routes
@@ -12,8 +13,8 @@ import { getManagedAliases } from './profile';
  */
 const customRoutes: CustomRoute[] = [];
 
-/** create routes when the auth route mode is static */
-export function createStaticRoutes() {
+/** 区分本地路由定义中的公共页面和需登录页面。 */
+export function getLocalRoutes() {
   const constantRoutes: ElegantRoute[] = [];
 
   const authRoutes: ElegantRoute[] = [];
@@ -41,9 +42,16 @@ export function getAuthVueRoutes(routes: ElegantConstRoute[]) {
   function applyAliases(route: RouteRecordRaw): RouteRecordRaw {
     const children = route.children?.map(applyAliases);
     if (children) return { ...route, children };
-    const alias = getManagedAliases(String(route.name));
+    const alias = getPageRouteOptions(String(route.name))?.aliases;
     return alias ? { ...route, alias } : route;
   }
 
   return transformElegantRoutesToVueRoutes(routes, layouts, views).map(applyAliases);
+}
+
+const localAuthMatcher = createRouterMatcher(getAuthVueRoutes(getLocalRoutes().authRoutes), {});
+
+/** 本地页面存在但当前未注册时，路由守卫用此判断是否返回 403。 */
+export function isLocalAuthRoutePath(path: string) {
+  return localAuthMatcher.resolve({ path }, START_LOCATION).matched.length > 0;
 }

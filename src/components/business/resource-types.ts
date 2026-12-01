@@ -14,12 +14,11 @@ export type FieldOption = SelectOption;
 
 export interface Field {
   key: FieldName;
-  kind?: 'text' | 'password' | 'number' | 'boolean' | 'select' | 'multi' | 'textarea' | 'json';
+  kind?: 'text' | 'password' | 'number' | 'boolean' | 'select' | 'multi' | 'textarea';
   required?: boolean;
   nullable?: boolean;
   default?: FieldValue;
   disabled?: (row: Row | null) => boolean;
-  visible?: (values: Record<string, FieldValue>) => boolean;
   options?: () => FieldOption[];
   loadOptions?: () => Promise<FieldOption[] | null>;
 }
