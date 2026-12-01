@@ -6,11 +6,8 @@ import { loginModuleRecord } from '@/constants/app';
 import { $t } from '@/locales';
 import { useAppStore } from '@/store/modules/app';
 import { useThemeStore } from '@/store/modules/theme';
-import BindWechat from './modules/bind-wechat.vue';
-import CodeLogin from './modules/code-login.vue';
+import ChangePassword from './modules/change-password.vue';
 import PwdLogin from './modules/pwd-login.vue';
-import Register from './modules/register.vue';
-import ResetPwd from './modules/reset-pwd.vue';
 
 interface Props {
   /** The login module */
@@ -29,10 +26,7 @@ interface LoginModule {
 
 const moduleMap: Record<UnionKey.LoginModule, LoginModule> = {
   'pwd-login': { label: loginModuleRecord['pwd-login'], component: PwdLogin },
-  'code-login': { label: loginModuleRecord['code-login'], component: CodeLogin },
-  register: { label: loginModuleRecord.register, component: Register },
-  'reset-pwd': { label: loginModuleRecord['reset-pwd'], component: ResetPwd },
-  'bind-wechat': { label: loginModuleRecord['bind-wechat'], component: BindWechat }
+  'change-password': { label: loginModuleRecord['change-password'], component: ChangePassword }
 };
 
 const activeModule = computed(() => moduleMap[props.module || 'pwd-login']);

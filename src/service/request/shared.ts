@@ -1,64 +1,74 @@
-import { localStg } from '@/utils/storage';
-import { useAuthStore } from '@/store/modules/auth';
-import { fetchRefreshToken } from '../api';
-import type { RequestInstanceState } from './type';
+import { fetchRefreshToken } from '@/service/api/auth';
+import { $t } from '@/locales';
+import { AUTH_STORAGE_KEY, getSession, updateSession } from '@/store/modules/auth/shared';
+import type { ApiFailure } from './type';
 
-export function getAuthorization() {
-  const token = localStg.get('token');
-  const Authorization = token ? `Bearer ${token}` : null;
+const errorKeys = {
+  1000: 'invalid',
+  1001: 'notFound',
+  1002: 'duplicate',
+  1003: 'conflict',
+  1004: 'rateLimited',
+  1005: 'forbidden',
+  1006: 'method',
+  1500: 'server',
+  1501: 'unavailable',
+  2000: 'session',
+  2001: 'session',
+  2002: 'credentials',
+  2003: 'locked',
+  2004: 'forbidden',
+  2005: 'captcha',
+  2006: 'disabled',
+  2007: 'session',
+  2008: 'passwordChange'
+} as const;
 
-  return Authorization;
+let pendingRefresh: { sessionId: string; promise: Promise<Api.Auth.Session | null> } | null = null;
+
+export async function refreshSession(previous: Api.Auth.Session) {
+  if (pendingRefresh?.sessionId === previous.sessionId) return pendingRefresh.promise;
+
+  const locks = navigator.locks;
+  if (!locks) return null;
+
+  const promise = locks
+    .request(AUTH_STORAGE_KEY, async () => {
+      const current = await getSession();
+      if (current?.sessionId !== previous.sessionId) return null;
+      if (current.accessToken !== previous.accessToken) return current;
+
+      const { data } = await fetchRefreshToken(current.refreshToken);
+      const latest = await updateSession(active => {
+        if (!data || active?.sessionId !== current.sessionId || active.refreshToken !== current.refreshToken) {
+          return active;
+        }
+        return { ...data, sessionId: current.sessionId };
+      });
+      return latest?.sessionId === current.sessionId && latest.accessToken !== current.accessToken ? latest : null;
+    })
+    .catch(() => null);
+
+  pendingRefresh = { sessionId: previous.sessionId, promise };
+  try {
+    return await promise;
+  } finally {
+    if (pendingRefresh?.promise === promise) pendingRefresh = null;
+  }
 }
 
-/** refresh token */
-async function handleRefreshToken() {
-  const { resetStore } = useAuthStore();
-
-  const rToken = localStg.get('refreshToken') || '';
-  const { error, data } = await fetchRefreshToken(rToken);
-  if (!error) {
-    localStg.set('token', data.token);
-    localStg.set('refreshToken', data.refreshToken);
-    return true;
-  }
-
-  resetStore();
-
-  return false;
+export function getBusinessErrorLabel(code: number) {
+  const key = errorKeys[code as keyof typeof errorKeys];
+  return key ? $t(`stars.errors.${key}`) : null;
 }
 
-export async function handleExpiredRequest(state: RequestInstanceState) {
-  if (!state.refreshTokenPromise) {
-    state.refreshTokenPromise = handleRefreshToken();
-  }
+export function showRequestError(error: ApiFailure) {
+  if (error.canceled) return;
 
-  const success = await state.refreshTokenPromise;
-
-  setTimeout(() => {
-    state.refreshTokenPromise = null;
-  }, 1000);
-
-  return success;
-}
-
-export function showErrorMsg(state: RequestInstanceState, message: string) {
-  if (!state.errMsgStack?.length) {
-    state.errMsgStack = [];
-  }
-
-  const isExist = state.errMsgStack.includes(message);
-
-  if (!isExist) {
-    state.errMsgStack.push(message);
-
-    window.$message?.error(message, {
-      onLeave: () => {
-        state.errMsgStack = state.errMsgStack.filter(msg => msg !== message);
-
-        setTimeout(() => {
-          state.errMsgStack = [];
-        }, 5000);
-      }
-    });
-  }
+  const code = error.code ?? error.status;
+  const fallback = error.status === 401 ? 'session' : error.status === 403 ? 'forbidden' : 'unknown';
+  const message =
+    (code === undefined ? null : getBusinessErrorLabel(code)) ??
+    $t(`stars.errors.${error.network ? 'network' : fallback}`);
+  window.$message?.error(error.requestId ? `${message} (${error.requestId})` : message);
 }

@@ -84,29 +84,14 @@ function filterRouteByDev(route: ElegantConstRoute): ElegantConstRoute[] {
   return [filterRoute];
 }
 
-/**
- * sort route by order
- *
- * @param route route
- */
-function sortRouteByOrder(route: ElegantConstRoute) {
-  if (route.children?.length) {
-    route.children.sort((next, prev) => (Number(next.meta?.order) || 0) - (Number(prev.meta?.order) || 0));
-    route.children.forEach(sortRouteByOrder);
-  }
-
-  return route;
-}
-
-/**
- * sort routes by order
- *
- * @param routes routes
- */
 export function sortRoutesByOrder(routes: ElegantConstRoute[]) {
-  routes.sort((next, prev) => (Number(next.meta?.order) || 0) - (Number(prev.meta?.order) || 0));
-  routes.forEach(sortRouteByOrder);
-
+  routes.sort((first, second) => {
+    const byOrder = (first.meta?.order ?? 0) - (second.meta?.order ?? 0);
+    return byOrder || (first.meta?.menuSequence ?? 0) - (second.meta?.menuSequence ?? 0);
+  });
+  for (const route of routes) {
+    if (route.children?.length) sortRoutesByOrder(route.children);
+  }
   return routes;
 }
 

@@ -1,184 +1,178 @@
-import { computed, reactive, ref } from 'vue';
-import { useRoute } from 'vue-router';
+import { computed, shallowRef } from 'vue';
 import { defineStore } from 'pinia';
-import { useLoading } from '@sa/hooks';
+import { nanoid } from '@sa/utils';
 import { localStg } from '@/utils/storage';
-import { fetchGetUserInfo, fetchLogin } from '@/service/api';
+import { fetchChangePassword, fetchLogin, fetchLogout, fetchProfile } from '@/service/api/auth';
 import { $t } from '@/locales';
 import { useRouterPush } from '@/hooks/common/router';
+import { router } from '@/router';
 import { SetupStoreId } from '@/enum';
 import { useRouteStore } from '../route';
 import { useTabStore } from '../tab';
-import { clearAuthStorage, getToken } from './shared';
+import { AUTH_STORAGE_KEY, getSession, updateSession } from './shared';
 
 export const useAuthStore = defineStore(SetupStoreId.Auth, () => {
-  const route = useRoute();
-  const authStore = useAuthStore();
-  const routeStore = useRouteStore();
-  const tabStore = useTabStore();
-  const { toLogin, redirectFromLogin } = useRouterPush(false);
-  const { loading: loginLoading, startLoading, endLoading } = useLoading();
+  const { redirectFromLogin } = useRouterPush(false);
+  const session = shallowRef<Api.Auth.Session | null>(null);
+  const profile = shallowRef<Api.Auth.Profile | null>(null);
+  const loginLoading = shallowRef(false);
+  const isLogin = computed(() => Boolean(session.value));
+  const isAdmin = computed(() => Boolean(profile.value?.roleIds.includes('1')));
+  const mustChangePassword = computed(() =>
+    Boolean(session.value?.mustChangePassword || profile.value?.mustChangePassword)
+  );
+  const userInfo = computed(() => ({
+    userId: profile.value?.id ?? '',
+    userName: profile.value?.nickname || profile.value?.username || '',
+    roles: profile.value?.roleIds ?? [],
+    buttons: profile.value?.permissions ?? []
+  }));
+  let loadingProfile: { sessionId: string; promise: Promise<boolean> } | null = null;
 
-  const token = ref('');
-
-  const userInfo: Api.Auth.UserInfo = reactive({
-    userId: '',
-    userName: '',
-    roles: [],
-    buttons: []
-  });
-
-  /** is super role in static route */
-  const isStaticSuper = computed(() => {
-    const { VITE_AUTH_ROUTE_MODE, VITE_STATIC_SUPER_ROLE } = import.meta.env;
-
-    return VITE_AUTH_ROUTE_MODE === 'static' && userInfo.roles.includes(VITE_STATIC_SUPER_ROLE);
-  });
-
-  /** Is login */
-  const isLogin = computed(() => Boolean(token.value));
-
-  /** Reset auth store */
-  async function resetStore() {
-    recordUserId();
-
-    clearAuthStorage();
-
-    authStore.$reset();
-
-    if (!route.meta.constant) {
-      await toLogin();
-    }
-
-    tabStore.cacheTabs();
-    routeStore.resetStore();
+  function syncSession(updated: Api.Auth.Session | null) {
+    if (session.value?.sessionId !== updated?.sessionId && session.value) clearIdentity();
+    session.value = updated;
   }
 
-  /** Record the user ID of the previous login session Used to compare with the current user ID on next login */
-  function recordUserId() {
-    if (!userInfo.userId) {
-      return;
-    }
-
-    // Store current user ID locally for next login comparison
-    localStg.set('lastLoginUserId', userInfo.userId);
+  function clearIdentity() {
+    profile.value = null;
+    localStg.remove('globalTabs');
+    useTabStore().$reset();
+    useRouteStore().resetStore();
   }
 
-  /**
-   * Check if current login user is different from previous login user If different, clear all tabs
-   *
-   * @returns {boolean} Whether to clear all tabs
-   */
-  function checkTabClear(): boolean {
-    if (!userInfo.userId) {
+  async function resetStore(redirect = true, expected = session.value, matchToken = true) {
+    if (!expected) return;
+    const current = await updateSession(active => {
+      const sameSession = active?.sessionId === expected.sessionId;
+      return sameSession && (!matchToken || active.accessToken === expected.accessToken) ? null : active;
+    });
+    if (current) return;
+    syncSession(null);
+    const route = router.currentRoute.value;
+    if (redirect && (route.name !== 'login' || route.params.module === 'change-password')) {
+      void router.replace({ name: 'login' });
+    }
+  }
+
+  async function requirePasswordChange(sessionId = session.value?.sessionId) {
+    if (!sessionId) return;
+    const current = await updateSession(active =>
+      active?.sessionId === sessionId && !active.mustChangePassword ? { ...active, mustChangePassword: true } : active
+    );
+    if (current?.sessionId !== sessionId) return;
+    syncSession(current);
+    const route = router.currentRoute.value;
+    if (route.name !== 'login' || route.params.module !== 'change-password') {
+      void router.replace({ name: 'login', params: { module: 'change-password' } });
+    }
+  }
+
+  async function refreshProfile(): Promise<boolean> {
+    const current = await getSession();
+    if (!current) return false;
+    if (loadingProfile?.sessionId === current.sessionId) return loadingProfile.promise;
+
+    const promise = (async () => {
+      const { data } = await fetchProfile();
+      if (!data) return false;
+      const latest = await updateSession(active =>
+        active?.sessionId === current.sessionId && active.mustChangePassword !== data.mustChangePassword
+          ? { ...active, mustChangePassword: data.mustChangePassword }
+          : active
+      );
+      if (latest?.sessionId !== current.sessionId) return false;
+      syncSession(latest);
+      profile.value = data;
+      return true;
+    })();
+
+    loadingProfile = { sessionId: current.sessionId, promise };
+    try {
+      return await promise;
+    } finally {
+      if (loadingProfile?.promise === promise) loadingProfile = null;
+    }
+  }
+
+  async function login(input: Api.Auth.LoginInput) {
+    if (loginLoading.value) return false;
+    loginLoading.value = true;
+    try {
+      const { data } = await fetchLogin(input);
+      if (!data) return false;
+      clearIdentity();
+      const nextSession = { ...data, sessionId: nanoid() };
+      await updateSession(() => nextSession);
+      session.value = nextSession;
+
+      if (!(await refreshProfile())) {
+        const current = await getSession();
+        if (current?.sessionId === nextSession.sessionId) await resetStore(false, current);
+        return false;
+      }
+
+      if (mustChangePassword.value) {
+        await requirePasswordChange();
+      } else {
+        await redirectFromLogin();
+      }
+      return true;
+    } catch {
+      window.$message?.error($t('stars.errors.unknown'));
       return false;
-    }
-
-    const lastLoginUserId = localStg.get('lastLoginUserId');
-
-    // Clear all tabs if current user is different from previous user
-    if (!lastLoginUserId || lastLoginUserId !== userInfo.userId) {
-      localStg.remove('globalTabs');
-      tabStore.clearTabs();
-
-      localStg.remove('lastLoginUserId');
-      return true;
-    }
-
-    localStg.remove('lastLoginUserId');
-    return false;
-  }
-
-  /**
-   * Login
-   *
-   * @param userName User name
-   * @param password Password
-   * @param [redirect=true] Whether to redirect after login. Default is `true`
-   */
-  async function login(userName: string, password: string, redirect = true) {
-    startLoading();
-
-    const { data: loginToken, error } = await fetchLogin(userName, password);
-
-    if (!error) {
-      const pass = await loginByToken(loginToken);
-
-      if (pass) {
-        // Check if the tab needs to be cleared
-        const isClear = checkTabClear();
-        let needRedirect = redirect;
-
-        if (isClear) {
-          // If the tab needs to be cleared,it means we don't need to redirect.
-          needRedirect = false;
-        }
-        await redirectFromLogin(needRedirect);
-
-        window.$notification?.success({
-          title: $t('page.login.common.loginSuccess'),
-          content: $t('page.login.common.welcomeBack', { userName: userInfo.userName }),
-          duration: 4500
-        });
-      }
-    } else {
-      resetStore();
-    }
-
-    endLoading();
-  }
-
-  async function loginByToken(loginToken: Api.Auth.LoginToken) {
-    // 1. stored in the localStorage, the later requests need it in headers
-    localStg.set('token', loginToken.token);
-    localStg.set('refreshToken', loginToken.refreshToken);
-
-    // 2. get user info
-    const pass = await getUserInfo();
-
-    if (pass) {
-      token.value = loginToken.token;
-
-      return true;
-    }
-
-    return false;
-  }
-
-  async function getUserInfo() {
-    const { data: info, error } = await fetchGetUserInfo();
-
-    if (!error) {
-      // update store
-      Object.assign(userInfo, info);
-
-      return true;
-    }
-
-    return false;
-  }
-
-  async function initUserInfo() {
-    const maybeToken = getToken();
-
-    if (maybeToken) {
-      token.value = maybeToken;
-      const pass = await getUserInfo();
-
-      if (!pass) {
-        resetStore();
-      }
+    } finally {
+      loginLoading.value = false;
     }
   }
+
+  async function logout() {
+    const current = await getSession();
+    if (!current) return;
+    await fetchLogout();
+    await resetStore(true, current, false);
+  }
+
+  async function changePassword(input: Api.Auth.PasswordInput) {
+    const current = await getSession();
+    const { error } = await fetchChangePassword(input);
+    if (error) return false;
+    const latest = await getSession();
+    if (latest && latest.sessionId === current?.sessionId) {
+      await resetStore(false, latest, false);
+      await router.replace({ name: 'login', params: { module: 'pwd-login' } });
+      window.$message?.success($t('stars.auth.passwordChanged'));
+    }
+    return true;
+  }
+
+  window.addEventListener('storage', async event => {
+    if (event.key !== AUTH_STORAGE_KEY && event.key !== null) return;
+    const next = await getSession();
+    const previous = session.value;
+    if (!previous && next && router.currentRoute.value.matched.length === 0) return;
+    const identityChanged = previous?.sessionId !== next?.sessionId;
+    syncSession(next);
+    if (identityChanged) {
+      void router.replace({ name: next ? 'root' : 'login' });
+    } else if (next?.mustChangePassword) {
+      await requirePasswordChange(next.sessionId);
+    }
+  });
 
   return {
-    token,
+    profile,
     userInfo,
-    isStaticSuper,
     isLogin,
+    isAdmin,
+    mustChangePassword,
     loginLoading,
-    resetStore,
     login,
-    initUserInfo
+    logout,
+    changePassword,
+    resetStore,
+    refreshProfile,
+    requirePasswordChange,
+    syncSession
   };
 });

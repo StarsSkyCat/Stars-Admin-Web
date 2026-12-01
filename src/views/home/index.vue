@@ -1,46 +1,41 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import { useAppStore } from '@/store/modules/app';
-import CardData from './modules/card-data.vue';
-import CreativityBanner from './modules/creativity-banner.vue';
-import HeaderBanner from './modules/header-banner.vue';
-import LineChart from './modules/line-chart.vue';
-import PieChart from './modules/pie-chart.vue';
-import ProjectNews from './modules/project-news.vue';
+import { computed, onMounted, onScopeDispose, shallowRef } from 'vue';
+import { fetchHealth } from '@/service/api/health';
+import { useAuthStore } from '@/store/modules/auth';
+import { useRouteStore } from '@/store/modules/route';
 
-const appStore = useAppStore();
+const auth = useAuthStore();
+const routes = useRouteStore();
 
-const gap = computed(() => (appStore.isMobile ? 0 : 16));
+const shortcuts = computed(() => routes.searchMenus.filter(menu => menu.routeKey !== 'home'));
+const ready = shallowRef<boolean | null>(null);
+const healthController = new AbortController();
+
+onMounted(async () => {
+  const { error } = await fetchHealth('/health/ready', healthController.signal);
+  if (!healthController.signal.aborted) ready.value = !error;
+});
+onScopeDispose(() => healthController.abort());
 </script>
 
 <template>
   <NSpace vertical :size="16">
-    <NAlert :title="$t('common.tip')" type="warning">
-      {{ $t('page.home.branchDesc') }}
+    <NAlert v-if="ready !== null" :type="ready ? 'success' : 'warning'">
+      {{ $t(ready ? 'stars.pages.apiReady' : 'stars.pages.apiUnavailable') }}
     </NAlert>
-    <HeaderBanner />
-    <CardData />
-    <NGrid :x-gap="gap" :y-gap="16" responsive="screen" item-responsive>
-      <NGi span="24 s:24 m:14">
-        <NCard :bordered="false" class="card-wrapper">
-          <LineChart />
-        </NCard>
-      </NGi>
-      <NGi span="24 s:24 m:10">
-        <NCard :bordered="false" class="card-wrapper">
-          <PieChart />
-        </NCard>
-      </NGi>
-    </NGrid>
-    <NGrid :x-gap="gap" :y-gap="16" responsive="screen" item-responsive>
-      <NGi span="24 s:24 m:14">
-        <ProjectNews />
-      </NGi>
-      <NGi span="24 s:24 m:10">
-        <CreativityBanner />
-      </NGi>
-    </NGrid>
+    <NCard :title="$t('page.login.common.welcomeBack', { userName: auth.userInfo.userName })" :bordered="false">
+      <div v-if="shortcuts.length" class="flex flex-wrap gap-12px">
+        <NButton
+          v-for="menu in shortcuts"
+          :key="menu.key"
+          tag="a"
+          :href="menu.routePath"
+          @click.prevent="$router.push(menu.routePath)"
+        >
+          {{ menu.label }}
+        </NButton>
+      </div>
+      <NEmpty v-else :description="$t('stars.auth.noMenus')" />
+    </NCard>
   </NSpace>
 </template>
-
-<style scoped></style>

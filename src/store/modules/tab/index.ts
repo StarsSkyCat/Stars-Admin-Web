@@ -357,7 +357,14 @@ export const useTabStore = defineStore(SetupStoreId.Tab, () => {
     cacheTabs();
   });
 
+  function retainRegisteredTabs() {
+    const cached = themeStore.tab.cache ? localStg.get('globalTabs') : null;
+    tabs.value = tabs.value.filter(tab => router.hasRoute(tab.routeKey));
+    if (cached) localStg.set('globalTabs', extractTabsByAllRoutes(router, cached));
+  }
+
   return {
+    retainRegisteredTabs,
     /** All tabs */
     tabs: allTabs,
     activeTabId,

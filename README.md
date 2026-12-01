@@ -11,7 +11,9 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-开发服务器默认地址为 `http://localhost:9527`。`pnpm dev` 加载 `.env.test`，`pnpm dev:prod` 加载 `.env.prod`。两套配置当前均指向模板的 Apifox Mock。联调时可在 `.env.test.local` 中覆盖 `VITE_SERVICE_BASE_URL`。
+开发服务器默认地址为 `http://localhost:9527`。`pnpm dev` 加载 `.env.test`，`pnpm dev:prod` 加载 `.env.prod`。开发代理将 `/api` 转发到 Stars-Admin 后端 `http://127.0.0.1:8080`，保留 `/api` 前缀。联调时可在 `.env.test.local` 中覆盖 `VITE_SERVICE_BASE_URL`。生产默认访问同源 `/api`，由部署服务器转发。
+
+启动后端后，用 `curl -fsS http://localhost:9527/api/health/ready` 验证代理。用户登录、验证码和菜单权限均来自后端接口。
 
 ## 常用命令
 

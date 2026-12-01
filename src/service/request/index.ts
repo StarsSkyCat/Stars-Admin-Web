@@ -1,170 +1,110 @@
-import type { AxiosResponse } from 'axios';
-import { BACKEND_ERROR_CODE, createFlatRequest, createRequest } from '@sa/axios';
+import { REQUEST_ID_KEY, createFlatRequest } from '@sa/axios';
+import type { CustomAxiosRequestConfig, MappedType, ResponseType } from '@sa/axios';
 import { getServiceBaseURL } from '@/utils/service';
-import { localStg } from '@/utils/storage';
-import { $t } from '@/locales';
 import { useAuthStore } from '@/store/modules/auth';
-import { getAuthorization, handleExpiredRequest, showErrorMsg } from './shared';
-import type { RequestInstanceState } from './type';
+import { getSession } from '@/store/modules/auth/shared';
+import { refreshSession, showRequestError } from './shared';
+import type { ApiResult, StarsRequest } from './type';
 
 const isHttpProxy = import.meta.env.DEV && import.meta.env.VITE_HTTP_PROXY === 'Y';
-const { baseURL, otherBaseURL } = getServiceBaseURL(import.meta.env, isHttpProxy);
 
-export const request = createFlatRequest(
+const rawRequest = createFlatRequest<App.Service.Response, unknown, Record<string, unknown>>(
+  { baseURL: getServiceBaseURL(import.meta.env, isHttpProxy) },
   {
-    baseURL,
+    onRequest: config => {
+      config.headers.delete(REQUEST_ID_KEY);
+      return config;
+    },
+    transform: response => response.data.data,
+    isBackendSuccess: response => response.data?.code === 0
+  }
+);
+
+async function readBusinessCode(body: unknown): Promise<number | undefined> {
+  if (body instanceof Blob) {
+    try {
+      return await readBusinessCode(JSON.parse(await body.text()));
+    } catch {
+      return undefined;
+    }
+  }
+
+  if (body && typeof body === 'object' && 'code' in body && typeof body.code === 'number') return body.code;
+  return undefined;
+}
+
+async function send<T, R extends ResponseType>(
+  config: CustomAxiosRequestConfig<R>,
+  session?: Api.Auth.Session | null
+): Promise<ApiResult<MappedType<R, T>>> {
+  const result = await rawRequest<T, R>({
+    ...config,
+    signal: config.signal ?? new AbortController().signal,
     headers: {
-      apifoxToken: 'XL299LiMEDZ0H5h3A29PxwQXdMJqWyY2'
+      'Content-Type': config.data instanceof FormData ? undefined : 'application/json',
+      ...config.headers,
+      Authorization: session ? `Bearer ${session.accessToken}` : undefined
     }
-  },
-  {
-    defaultState: {
-      errMsgStack: [],
-      refreshTokenPromise: null
-    } as RequestInstanceState,
-    transform(response: AxiosResponse<App.Service.Response<any>>) {
-      return response.data.data;
-    },
-    async onRequest(config) {
-      const Authorization = getAuthorization();
-      Object.assign(config.headers, { Authorization });
+  });
 
-      return config;
-    },
-    isBackendSuccess(response) {
-      // when the backend response code is "0000"(default), it means the request is success
-      // to change this logic by yourself, you can modify the `VITE_SERVICE_SUCCESS_CODE` in `.env` file
-      return String(response.data.code) === import.meta.env.VITE_SERVICE_SUCCESS_CODE;
-    },
-    async onBackendFail(response, instance) {
-      const authStore = useAuthStore();
-      const responseCode = String(response.data.code);
+  const response = result.response;
+  const contentType = response?.headers['content-type'];
+  const isBinary =
+    result.data instanceof Blob && !(typeof contentType === 'string' && contentType.includes('text/html'));
+  if (!result.error && (config.responseType !== 'blob' || isBinary)) {
+    return { data: result.data, error: null };
+  }
 
-      function handleLogout() {
-        authStore.resetStore();
-      }
+  const canceled = result.error?.code === 'ERR_CANCELED';
+  const requestId = response?.headers['x-request-id'];
+  return {
+    data: null,
+    error: {
+      code: await readBusinessCode(response?.data),
+      status: response?.status,
+      requestId: typeof requestId === 'string' ? requestId : undefined,
+      network: !response && !canceled,
+      canceled
+    }
+  };
+}
 
-      function logoutAndCleanup() {
-        handleLogout();
-        window.removeEventListener('beforeunload', handleLogout);
+function finish<T>(result: ApiResult<T>, notify: boolean) {
+  if (notify && result.error) showRequestError(result.error);
+  return result;
+}
 
-        request.state.errMsgStack = request.state.errMsgStack.filter(msg => msg !== response.data.msg);
-      }
+export const publicRequest: StarsRequest = async (config, notify = true) => finish(await send(config), notify);
 
-      // when the backend response code is in `logoutCodes`, it means the user will be logged out and redirected to login page
-      const logoutCodes = import.meta.env.VITE_SERVICE_LOGOUT_CODES?.split(',') || [];
-      if (logoutCodes.includes(responseCode)) {
-        handleLogout();
-        return null;
-      }
+export const request: StarsRequest = async <T = unknown, R extends ResponseType = 'json'>(
+  config: CustomAxiosRequestConfig<R>,
+  notify = true
+): Promise<ApiResult<MappedType<R, T>>> => {
+  const session = await getSession();
+  if (!session) return finish<MappedType<R, T>>({ data: null, error: { code: 2000 } }, notify);
 
-      // when the backend response code is in `modalLogoutCodes`, it means the user will be logged out by displaying a modal
-      const modalLogoutCodes = import.meta.env.VITE_SERVICE_MODAL_LOGOUT_CODES?.split(',') || [];
-      if (modalLogoutCodes.includes(responseCode) && !request.state.errMsgStack?.includes(response.data.msg)) {
-        request.state.errMsgStack = [...(request.state.errMsgStack || []), response.data.msg];
+  const auth = useAuthStore();
+  let sentSession = session;
+  let result = await send<T, R>(config, sentSession);
+  if ((await getSession())?.sessionId !== session.sessionId) return { data: null, error: { canceled: true } };
 
-        // prevent the user from refreshing the page
-        window.addEventListener('beforeunload', handleLogout);
-
-        window.$dialog?.error({
-          title: $t('common.error'),
-          content: response.data.msg,
-          positiveText: $t('common.confirm'),
-          maskClosable: false,
-          closeOnEsc: false,
-          onPositiveClick() {
-            logoutAndCleanup();
-          },
-          onClose() {
-            logoutAndCleanup();
-          }
-        });
-
-        return null;
-      }
-
-      // when the backend response code is in `expiredTokenCodes`, it means the token is expired, and refresh token
-      // the api `refreshToken` can not return error code in `expiredTokenCodes`, otherwise it will be a dead loop, should return `logoutCodes` or `modalLogoutCodes`
-      const expiredTokenCodes = import.meta.env.VITE_SERVICE_EXPIRED_TOKEN_CODES?.split(',') || [];
-      if (expiredTokenCodes.includes(responseCode)) {
-        const success = await handleExpiredRequest(request.state);
-        if (success) {
-          const Authorization = getAuthorization();
-          Object.assign(response.config.headers, { Authorization });
-
-          return instance.request(response.config) as Promise<AxiosResponse>;
-        }
-      }
-
-      return null;
-    },
-    onError(error) {
-      // when the request is fail, you can show error message
-
-      let message = error.message;
-      let backendErrorCode = '';
-
-      // get backend error message and code
-      if (error.code === BACKEND_ERROR_CODE) {
-        message = error.response?.data?.msg || message;
-        backendErrorCode = String(error.response?.data?.code || '');
-      }
-
-      // the error message is displayed in the modal
-      const modalLogoutCodes = import.meta.env.VITE_SERVICE_MODAL_LOGOUT_CODES?.split(',') || [];
-      if (modalLogoutCodes.includes(backendErrorCode)) {
-        return;
-      }
-
-      // when the token is expired, refresh token and retry request, so no need to show error message
-      const expiredTokenCodes = import.meta.env.VITE_SERVICE_EXPIRED_TOKEN_CODES?.split(',') || [];
-      if (expiredTokenCodes.includes(backendErrorCode)) {
-        return;
-      }
-
-      showErrorMsg(request.state, message);
+  if (result.error?.status === 401 && result.error.code === 2001) {
+    const renewed = await refreshSession(session);
+    if ((await getSession())?.sessionId !== session.sessionId) return { data: null, error: { canceled: true } };
+    if (renewed) {
+      auth.syncSession(renewed);
+      sentSession = renewed;
+      result = await send<T, R>(config, sentSession);
     }
   }
-);
 
-export const demoRequest = createRequest(
-  {
-    baseURL: otherBaseURL.demo
-  },
-  {
-    transform(response: AxiosResponse<App.Service.DemoResponse>) {
-      return response.data.result;
-    },
-    async onRequest(config) {
-      const { headers } = config;
+  const current = await getSession();
+  if (current?.sessionId !== session.sessionId) return { data: null, error: { canceled: true } };
 
-      // set token
-      const token = localStg.get('token');
-      const Authorization = token ? `Bearer ${token}` : null;
-      Object.assign(headers, { Authorization });
-
-      return config;
-    },
-    isBackendSuccess(response) {
-      // when the backend response code is "200", it means the request is success
-      // you can change this logic by yourself
-      return response.data.status === '200';
-    },
-    async onBackendFail(_response) {
-      // when the backend response code is not "200", it means the request is fail
-      // for example: the token is expired, refresh token and retry request
-    },
-    onError(error) {
-      // when the request is fail, you can show error message
-
-      let message = error.message;
-
-      // show backend error message
-      if (error.code === BACKEND_ERROR_CODE) {
-        message = error.response?.data?.message || message;
-      }
-
-      window.$message?.error(message);
-    }
+  const code = result.error?.code;
+  if ((code === 2000 || code === 2001 || code === 2007) && current.accessToken === sentSession.accessToken) {
+    await auth.resetStore(true, sentSession);
   }
-);
+  if (code === 2008) await auth.requirePasswordChange(session.sessionId);
+  return finish(result, notify);
+};

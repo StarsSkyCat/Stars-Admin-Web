@@ -12,12 +12,8 @@ declare namespace StorageType {
   interface Local {
     /** The i18n language */
     lang: App.I18n.LangType;
-    /** The token */
-    token: string;
     /** Fixed sider with mix-menu */
     mixSiderFixed: CommonType.YesOrNo;
-    /** The refresh token */
-    refreshToken: string;
     /** The theme color */
     themeColor: string;
     /** The dark mode */
@@ -37,7 +33,5 @@ declare namespace StorageType {
       layout: UnionKey.ThemeLayoutMode;
       siderCollapse: boolean;
     };
-    /** The last login user id */
-    lastLoginUserId: string;
   }
 }

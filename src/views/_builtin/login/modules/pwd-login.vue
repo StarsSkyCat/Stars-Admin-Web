@@ -1,118 +1,111 @@
 <script setup lang="ts">
-import { computed, reactive } from 'vue';
-import { loginModuleRecord } from '@/constants/app';
+import { computed, onMounted, reactive, shallowRef, watch } from 'vue';
+import { useTimeoutFn } from '@vueuse/core';
+import { fetchCaptcha } from '@/service/api/auth';
 import { $t } from '@/locales';
 import { useAuthStore } from '@/store/modules/auth';
-import { useFormRules, useNaiveForm } from '@/hooks/common/form';
-import { useRouterPush } from '@/hooks/common/router';
+import { useNaiveForm } from '@/hooks/common/form';
 
-defineOptions({
-  name: 'PwdLogin'
-});
-
-const authStore = useAuthStore();
-const { toggleLoginModule } = useRouterPush();
+const auth = useAuthStore();
 const { formRef, validate } = useNaiveForm();
-
-interface FormModel {
-  userName: string;
-  password: string;
-}
-
-const model: FormModel = reactive({
-  userName: 'Soybean',
-  password: '123456'
+const model = reactive({ username: '', password: '', captchaCode: '' });
+const captcha = shallowRef<Api.Auth.Captcha | null>(null);
+const loadingCaptcha = shallowRef(false);
+const expired = shallowRef(false);
+const delay = shallowRef(0);
+const { start: startExpiration, stop: stopExpiration } = useTimeoutFn(() => (expired.value = true), delay, {
+  immediate: false
 });
+const rules = computed(() => ({
+  username: { required: true, message: $t('form.userName.required') },
+  password: { required: true, message: $t('form.pwd.required') },
+  captchaCode: { required: true, pattern: /^\d{6}$/, message: $t('form.code.invalid') }
+}));
 
-const rules = computed<Record<keyof FormModel, App.Global.FormRule[]>>(() => {
-  // inside computed to make locale reactive, if not apply i18n, you can define it without computed
-  const { formRules } = useFormRules();
-
-  return {
-    userName: formRules.userName,
-    password: formRules.pwd
-  };
-});
-
-async function handleSubmit() {
-  await validate();
-  await authStore.login(model.userName, model.password);
-}
-
-type AccountKey = 'super' | 'admin' | 'user';
-
-interface Account {
-  key: AccountKey;
-  label: string;
-  userName: string;
-  password: string;
-}
-
-const accounts = computed<Account[]>(() => [
-  {
-    key: 'super',
-    label: $t('page.login.pwdLogin.superAdmin'),
-    userName: 'Super',
-    password: '123456'
-  },
-  {
-    key: 'admin',
-    label: $t('page.login.pwdLogin.admin'),
-    userName: 'Admin',
-    password: '123456'
-  },
-  {
-    key: 'user',
-    label: $t('page.login.pwdLogin.user'),
-    userName: 'User',
-    password: '123456'
+async function loadCaptcha() {
+  if (loadingCaptcha.value) return;
+  loadingCaptcha.value = true;
+  stopExpiration();
+  captcha.value = null;
+  model.captchaCode = '';
+  try {
+    const { data } = await fetchCaptcha();
+    captcha.value = data;
+    expired.value = false;
+    if (data?.enabled) delay.value = data.expiresIn * 1000;
+  } finally {
+    loadingCaptcha.value = false;
   }
-]);
-
-async function handleAccountLogin(account: Account) {
-  await authStore.login(account.userName, account.password);
 }
+
+watch(captcha, data => {
+  if (data?.enabled) startExpiration();
+});
+
+async function submit() {
+  const current = captcha.value;
+  if (!current || expired.value || loadingCaptcha.value || auth.loginLoading) return;
+  try {
+    await validate();
+  } catch {
+    return;
+  }
+  if (captcha.value !== current || expired.value || auth.loginLoading) return;
+  const ok = await auth.login({
+    username: model.username.trim(),
+    password: model.password,
+    ...(current.enabled ? { captchaUuid: current.uuid, captchaCode: model.captchaCode.trim() } : {})
+  });
+  model.password = '';
+  if (!ok && current.enabled) await loadCaptcha();
+}
+
+onMounted(loadCaptcha);
 </script>
 
 <template>
-  <NForm ref="formRef" :model="model" :rules="rules" size="large" :show-label="false" @keyup.enter="handleSubmit">
-    <NFormItem path="userName">
-      <NInput v-model:value="model.userName" :placeholder="$t('page.login.common.userNamePlaceholder')" />
+  <NForm ref="formRef" :model="model" :rules="rules" size="large" :show-label="false" @submit.prevent="submit">
+    <NFormItem path="username">
+      <NInput
+        v-model:value="model.username"
+        :maxlength="64"
+        :input-props="{ autocomplete: 'username' }"
+        :placeholder="$t('page.login.common.userNamePlaceholder')"
+      />
     </NFormItem>
     <NFormItem path="password">
       <NInput
         v-model:value="model.password"
         type="password"
         show-password-on="click"
+        :maxlength="72"
+        :input-props="{ autocomplete: 'current-password' }"
         :placeholder="$t('page.login.common.passwordPlaceholder')"
       />
     </NFormItem>
-    <NSpace vertical :size="24">
-      <div class="flex-y-center justify-between">
-        <NCheckbox>{{ $t('page.login.pwdLogin.rememberMe') }}</NCheckbox>
-        <NButton quaternary @click="toggleLoginModule('reset-pwd')">
-          {{ $t('page.login.pwdLogin.forgetPassword') }}
+    <NFormItem v-if="captcha?.enabled" path="captchaCode">
+      <div class="w-full flex gap-8px">
+        <NInput
+          v-model:value="model.captchaCode"
+          :maxlength="6"
+          :input-props="{ inputmode: 'numeric' }"
+          :placeholder="$t('page.login.common.codePlaceholder')"
+        />
+        <NButton
+          class="shrink-0"
+          :disabled="auth.loginLoading"
+          :aria-label="$t('stars.auth.reloadCaptcha')"
+          @click="loadCaptcha"
+        >
+          <img class="h-32px max-w-120px object-contain" :src="captcha.image" :alt="$t('stars.auth.reloadCaptcha')" />
         </NButton>
       </div>
-      <NButton type="primary" size="large" round block :loading="authStore.loginLoading" @click="handleSubmit">
-        {{ $t('common.confirm') }}
-      </NButton>
-      <div class="flex-y-center justify-between gap-12px">
-        <NButton class="flex-1" block @click="toggleLoginModule('code-login')">
-          {{ $t(loginModuleRecord['code-login']) }}
-        </NButton>
-        <NButton class="flex-1" block @click="toggleLoginModule('register')">
-          {{ $t(loginModuleRecord.register) }}
-        </NButton>
-      </div>
-      <NDivider class="text-14px text-#666 !m-0">{{ $t('page.login.pwdLogin.otherAccountLogin') }}</NDivider>
-      <div class="flex-center gap-12px">
-        <NButton v-for="item in accounts" :key="item.key" type="primary" @click="handleAccountLogin(item)">
-          {{ item.label }}
-        </NButton>
-      </div>
-    </NSpace>
+    </NFormItem>
+    <NButton v-if="!captcha || expired" block secondary :loading="loadingCaptcha" class="mb-12px" @click="loadCaptcha">
+      {{ $t('stars.auth.reloadCaptcha') }}
+    </NButton>
+    <NButton type="primary" block attr-type="submit" :loading="auth.loginLoading" :disabled="!captcha || expired">
+      {{ $t('page.login.pwdLogin.title') }}
+    </NButton>
   </NForm>
 </template>
-
-<style scoped></style>

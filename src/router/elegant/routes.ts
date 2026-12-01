@@ -40,6 +40,26 @@ export const generatedRoutes: GeneratedRoute[] = [
     }
   },
   {
+    name: 'gen',
+    path: '/gen',
+    component: 'layout.base',
+    meta: {
+      title: 'gen',
+      i18nKey: 'route.gen'
+    },
+    children: [
+      {
+        name: 'gen_table',
+        path: '/gen/table',
+        component: 'view.gen_table',
+        meta: {
+          title: 'gen_table',
+          i18nKey: 'route.gen_table'
+        }
+      }
+    ]
+  },
+  {
     name: 'home',
     path: '/home',
     component: 'layout.base$view.home',
@@ -64,8 +84,37 @@ export const generatedRoutes: GeneratedRoute[] = [
     }
   },
   {
+    name: 'job',
+    path: '/job',
+    component: 'layout.base',
+    meta: {
+      title: 'job',
+      i18nKey: 'route.job'
+    },
+    children: [
+      {
+        name: 'job_log',
+        path: '/job/log',
+        component: 'view.job_log',
+        meta: {
+          title: 'job_log',
+          i18nKey: 'route.job_log'
+        }
+      },
+      {
+        name: 'job_task',
+        path: '/job/task',
+        component: 'view.job_task',
+        meta: {
+          title: 'job_task',
+          i18nKey: 'route.job_task'
+        }
+      }
+    ]
+  },
+  {
     name: 'login',
-    path: '/login/:module(pwd-login|code-login|register|reset-pwd|bind-wechat)?',
+    path: '/login/:module(pwd-login|change-password)?',
     component: 'layout.blank$view.login',
     props: true,
     meta: {
@@ -74,5 +123,106 @@ export const generatedRoutes: GeneratedRoute[] = [
       constant: true,
       hideInMenu: true
     }
+  },
+  {
+    name: 'profile',
+    path: '/profile',
+    component: 'layout.base$view.profile',
+    meta: {
+      title: 'profile',
+      i18nKey: 'route.profile'
+    }
+  },
+  {
+    name: 'system',
+    path: '/system',
+    component: 'layout.base',
+    meta: {
+      title: 'system',
+      i18nKey: 'route.system'
+    },
+    children: [
+      {
+        name: 'system_audit',
+        path: '/system/audit',
+        component: 'view.system_audit',
+        meta: {
+          title: 'system_audit',
+          i18nKey: 'route.system_audit'
+        }
+      },
+      {
+        name: 'system_config',
+        path: '/system/config',
+        component: 'view.system_config',
+        meta: {
+          title: 'system_config',
+          i18nKey: 'route.system_config'
+        }
+      },
+      {
+        name: 'system_departments',
+        path: '/system/departments',
+        component: 'view.system_departments',
+        meta: {
+          title: 'system_departments',
+          i18nKey: 'route.system_departments'
+        }
+      },
+      {
+        name: 'system_dict',
+        path: '/system/dict',
+        component: 'view.system_dict',
+        meta: {
+          title: 'system_dict',
+          i18nKey: 'route.system_dict'
+        }
+      },
+      {
+        name: 'system_file',
+        path: '/system/file',
+        component: 'view.system_file',
+        meta: {
+          title: 'system_file',
+          i18nKey: 'route.system_file'
+        }
+      },
+      {
+        name: 'system_menu',
+        path: '/system/menu',
+        component: 'view.system_menu',
+        meta: {
+          title: 'system_menu',
+          i18nKey: 'route.system_menu'
+        }
+      },
+      {
+        name: 'system_post',
+        path: '/system/post',
+        component: 'view.system_post',
+        meta: {
+          title: 'system_post',
+          i18nKey: 'route.system_post'
+        }
+      },
+      {
+        name: 'system_role',
+        path: '/system/role',
+        component: 'view.system_role',
+        meta: {
+          title: 'system_role',
+          i18nKey: 'route.system_role'
+        }
+      },
+      {
+        name: 'system_users',
+        path: '/system/users',
+        component: 'view.system_users',
+        meta: {
+          title: 'system_users',
+          i18nKey: 'route.system_users'
+        }
+      }
+    ]
   }
 ];

@@ -35,3 +35,7 @@ yarn.lock
 .VSCodeCounter
 src-tauri/target
 .codegraph
+
+# 本地文档与协作规则不纳入版本控制
+/docs/
+/AGENTS.md

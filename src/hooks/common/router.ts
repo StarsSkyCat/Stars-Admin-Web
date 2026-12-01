@@ -96,7 +96,7 @@ export function useRouterPush(inSetup = true) {
   async function redirectFromLogin(needRedirect = true) {
     const redirect = route.value.query?.redirect as string;
 
-    if (needRedirect && redirect) {
+    if (needRedirect && typeof redirect === 'string' && /^\/(?![/\\])/.test(redirect)) {
       await routerPush(redirect);
     } else {
       await toHome();

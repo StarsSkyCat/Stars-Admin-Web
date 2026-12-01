@@ -20,9 +20,25 @@ declare module "@elegant-router/types" {
     "403": "/403";
     "404": "/404";
     "500": "/500";
+    "gen": "/gen";
+    "gen_table": "/gen/table";
     "home": "/home";
     "iframe-page": "/iframe-page/:url";
-    "login": "/login/:module(pwd-login|code-login|register|reset-pwd|bind-wechat)?";
+    "job": "/job";
+    "job_log": "/job/log";
+    "job_task": "/job/task";
+    "login": "/login/:module(pwd-login|change-password)?";
+    "profile": "/profile";
+    "system": "/system";
+    "system_audit": "/system/audit";
+    "system_config": "/system/config";
+    "system_departments": "/system/departments";
+    "system_dict": "/system/dict";
+    "system_file": "/system/file";
+    "system_menu": "/system/menu";
+    "system_post": "/system/post";
+    "system_role": "/system/role";
+    "system_users": "/system/users";
   };
 
   /**
@@ -57,9 +73,13 @@ declare module "@elegant-router/types" {
     | "403"
     | "404"
     | "500"
+    | "gen"
     | "home"
     | "iframe-page"
+    | "job"
     | "login"
+    | "profile"
+    | "system"
   >;
 
   /**
@@ -81,7 +101,20 @@ declare module "@elegant-router/types" {
     | "500"
     | "iframe-page"
     | "login"
+    | "gen_table"
     | "home"
+    | "job_log"
+    | "job_task"
+    | "profile"
+    | "system_audit"
+    | "system_config"
+    | "system_departments"
+    | "system_dict"
+    | "system_file"
+    | "system_menu"
+    | "system_post"
+    | "system_role"
+    | "system_users"
   >;
 
   /**

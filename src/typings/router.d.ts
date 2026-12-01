@@ -46,6 +46,8 @@ declare module 'vue-router' {
     iconFontSize?: number;
     /** Router order */
     order?: number | null;
+    /** 服务端同级菜单的返回位置，用于相同排序值。 */
+    menuSequence?: number;
     /** The outer link of the route */
     href?: string | null;
     /** Whether to hide the route in the menu */
