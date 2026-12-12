@@ -37,6 +37,7 @@ const { columns, columnChecks, data, loading, mobilePagination, scrollX, getData
     {
       key: 'operate',
       title: $t('common.action'),
+      align: 'center',
       width: 160,
       fixed: 'right',
       render: row => renderOperate(row)
@@ -113,61 +114,37 @@ async function lookup() {
 
 <template>
   <div class="min-w-0">
-    <NCard :bordered="false" class="card-wrapper">
-      <NSpace vertical :size="12">
-        <TableHeaderOperation v-model:columns="columnChecks" :loading="loading" @refresh="getData">
-          <template #prefix>
-            <NButton
-              v-if="hasAuth('sys:config:refresh')"
-              size="small"
-              ghost
-              :loading="refreshing"
-              @click="handleRefreshCache"
-            >
-              {{ $t('stars.actions.refreshCache') }}
-            </NButton>
-            <NInputGroup v-if="hasAuth('sys:config:get')">
-              <NInput
-                v-model:value="lookupKey"
-                class="!w-180px"
-                :placeholder="$t('stars.fields.key')"
-                @keyup.enter="lookup"
-              />
-              <NButton @click="lookup">{{ $t('common.search') }}</NButton>
-            </NInputGroup>
-          </template>
-          <template #default>
-            <NButton v-if="hasAuth('sys:config:add')" size="small" ghost type="primary" @click="handleAdd">
-              <template #icon>
-                <icon-ic-round-plus class="text-icon" />
-              </template>
-              {{ $t('common.add') }}
-            </NButton>
-            <NPopconfirm v-if="hasAuth('sys:config:remove')" @positive-click="handleBatchDelete">
-              <template #trigger>
-                <NButton size="small" ghost type="error" :disabled="!checkedRowKeys.length">
-                  <template #icon>
-                    <icon-ic-round-delete class="text-icon" />
-                  </template>
-                  {{ $t('common.batchDelete') }}
-                </NButton>
-              </template>
-              {{ $t('common.confirmDelete') }}
-            </NPopconfirm>
-          </template>
-        </TableHeaderOperation>
-        <NDataTable
-          v-model:checked-row-keys="checkedRowKeys"
-          remote
-          :columns="columns"
-          :data="data"
-          :loading="loading"
-          :pagination="mobilePagination"
-          :scroll-x="scrollX"
-          :row-key="rowKey"
-        />
-      </NSpace>
-    </NCard>
+    <ResourcePage>
+      <TableHeaderOperation
+        v-model:columns="columnChecks"
+        :loading="loading"
+        :can-add="hasAuth('sys:config:add')"
+        :can-delete="hasAuth('sys:config:remove')"
+        :selected-count="checkedRowKeys.length"
+        @refresh="getData"
+        @add="handleAdd"
+        @delete="handleBatchDelete"
+      >
+        <NButton v-if="hasAuth('sys:config:refresh')" :loading="refreshing" @click="handleRefreshCache">
+          <template #icon><icon-mdi-cached /></template>
+          {{ $t('stars.actions.refreshCache') }}
+        </NButton>
+        <NInputGroup v-if="hasAuth('sys:config:get')" class="max-w-320px">
+          <NInput v-model:value="lookupKey" :placeholder="$t('stars.fields.key')" @keyup.enter="lookup" />
+          <NButton @click="lookup">{{ $t('common.search') }}</NButton>
+        </NInputGroup>
+      </TableHeaderOperation>
+      <NDataTable
+        v-model:checked-row-keys="checkedRowKeys"
+        remote
+        :columns="columns"
+        :data="data"
+        :loading="loading"
+        :pagination="mobilePagination"
+        :scroll-x="scrollX"
+        :row-key="rowKey"
+      />
+    </ResourcePage>
     <ConfigOperateDrawer
       v-model:show="drawerVisible"
       :operate-type="operateType"

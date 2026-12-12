@@ -4,9 +4,10 @@ import { DARK_CLASS } from '@/constants/app';
 import { toggleHtmlClass } from '@/utils/common';
 import { localStg } from '@/utils/storage';
 import { $t } from '@/locales';
+import { themeSettings } from '@/theme/settings';
 
 export function setupLoading() {
-  const themeColor = localStg.get('themeColor') || '#646cff';
+  const themeColor = localStg.get('themeColor') || themeSettings.themeColor;
   const darkMode = localStg.get('darkMode') || false;
   const palette = getColorPalette(themeColor);
 

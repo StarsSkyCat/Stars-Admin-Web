@@ -28,6 +28,7 @@ const { columns, columnChecks, data, loading, mobilePagination, scrollX, getData
     {
       key: 'operate',
       title: $t('common.action'),
+      align: 'center',
       width: 140,
       fixed: 'right',
       render: row => renderOperate(row)
@@ -86,41 +87,28 @@ const detailItems = computed(() => {
 
 <template>
   <div class="min-w-0">
-    <NCard :bordered="false" class="card-wrapper">
-      <NSpace vertical :size="12">
-        <TableHeaderOperation v-model:columns="columnChecks" :loading="loading" @refresh="getData">
-          <template #default>
-            <NButton v-if="hasAuth('sys:post:add')" size="small" ghost type="primary" @click="handleAdd">
-              <template #icon>
-                <icon-ic-round-plus class="text-icon" />
-              </template>
-              {{ $t('common.add') }}
-            </NButton>
-            <NPopconfirm v-if="hasAuth('sys:post:remove')" @positive-click="handleBatchDelete">
-              <template #trigger>
-                <NButton size="small" ghost type="error" :disabled="!checkedRowKeys.length">
-                  <template #icon>
-                    <icon-ic-round-delete class="text-icon" />
-                  </template>
-                  {{ $t('common.batchDelete') }}
-                </NButton>
-              </template>
-              {{ $t('common.confirmDelete') }}
-            </NPopconfirm>
-          </template>
-        </TableHeaderOperation>
-        <NDataTable
-          v-model:checked-row-keys="checkedRowKeys"
-          remote
-          :columns="columns"
-          :data="data"
-          :loading="loading"
-          :pagination="mobilePagination"
-          :scroll-x="scrollX"
-          :row-key="rowKey"
-        />
-      </NSpace>
-    </NCard>
+    <ResourcePage>
+      <TableHeaderOperation
+        v-model:columns="columnChecks"
+        :loading="loading"
+        :can-add="hasAuth('sys:post:add')"
+        :can-delete="hasAuth('sys:post:remove')"
+        :selected-count="checkedRowKeys.length"
+        @refresh="getData"
+        @add="handleAdd"
+        @delete="handleBatchDelete"
+      />
+      <NDataTable
+        v-model:checked-row-keys="checkedRowKeys"
+        remote
+        :columns="columns"
+        :data="data"
+        :loading="loading"
+        :pagination="mobilePagination"
+        :scroll-x="scrollX"
+        :row-key="rowKey"
+      />
+    </ResourcePage>
     <PostOperateDrawer
       v-model:show="drawerVisible"
       :operate-type="operateType"

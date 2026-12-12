@@ -10,44 +10,45 @@ const avatarText = computed(() => Array.from(displayName.value).slice(0, 2).join
 </script>
 
 <template>
-  <NSpace vertical :size="16" class="mx-auto w-full max-w-960px">
-    <NCard v-if="auth.profile" :bordered="false" class="card-wrapper">
-      <div class="flex items-center gap-20px">
-        <NAvatar round :size="72" class="shrink-0 bg-primary/12 text-24px font-700 text-primary">
+  <div
+    class="mx-auto grid min-w-0 w-full max-w-1060px content-start items-start gap-18px lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
+  >
+    <NCard v-if="auth.profile" class="card-wrapper overflow-hidden">
+      <template #cover><div class="profile-cover"></div></template>
+      <div class="relative -mt-54px flex flex-col items-center gap-10px">
+        <NAvatar round :size="76" class="border-4 border-container bg-primary text-24px text-white font-600">
           {{ avatarText }}
         </NAvatar>
-        <div class="min-w-0">
-          <h1 class="break-words text-26px font-700 leading-tight">{{ displayName }}</h1>
-          <div class="mt-8px flex flex-wrap items-center gap-8px">
-            <NTag v-if="auth.isAdmin" size="small" :bordered="false" type="primary">
-              {{ $t('stars.profile.administrator') }}
-            </NTag>
-            <span v-if="displayName !== auth.profile.username" class="truncate text-sm opacity-75">
-              {{ auth.profile.username }}
-            </span>
-          </div>
-        </div>
+        <h1 class="max-w-full break-words text-center text-22px font-bold">{{ displayName }}</h1>
+        <NTag v-if="auth.isAdmin" round :bordered="false" type="primary">
+          <template #icon><icon-mdi-shield-account-outline /></template>
+          {{ $t('stars.profile.administrator') }}
+        </NTag>
       </div>
+      <NDivider />
+      <NDescriptions :title="$t('stars.profile.account')" :column="1" label-placement="left" class="break-all">
+        <NDescriptionsItem :label="$t('stars.fields.username')">{{ auth.profile.username }}</NDescriptionsItem>
+        <NDescriptionsItem :label="$t('stars.fields.nickname')">{{ auth.profile.nickname || '—' }}</NDescriptionsItem>
+        <NDescriptionsItem :label="$t('stars.fields.userId')">{{ auth.profile.id }}</NDescriptionsItem>
+      </NDescriptions>
     </NCard>
-
-    <div class="grid items-start gap-16px lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      <NCard :bordered="false" class="card-wrapper" :title="$t('stars.profile.account')">
-        <NDescriptions v-if="auth.profile" :column="1" label-placement="left" bordered size="small">
-          <NDescriptionsItem :label="$t('stars.fields.username')">{{ auth.profile.username }}</NDescriptionsItem>
-          <NDescriptionsItem :label="$t('stars.fields.nickname')">{{ auth.profile.nickname || '—' }}</NDescriptionsItem>
-          <NDescriptionsItem :label="$t('stars.fields.userId')">{{ auth.profile.id }}</NDescriptionsItem>
-          <NDescriptionsItem v-if="auth.isAdmin" :label="$t('stars.profile.accountType')">
-            {{ $t('stars.profile.administrator') }}
-          </NDescriptionsItem>
-        </NDescriptions>
-      </NCard>
-
-      <NCard :bordered="false" class="card-wrapper" :title="$t('stars.auth.changePassword')">
-        <p class="mb-20px text-sm leading-relaxed opacity-75">{{ $t('stars.profile.passwordNotice') }}</p>
-        <div class="max-w-460px">
-          <ChangePassword :action-label="$t('stars.profile.savePassword')" />
-        </div>
-      </NCard>
-    </div>
-  </NSpace>
+    <NCard class="card-wrapper">
+      <template #header>
+        <h2 class="flex-y-center gap-10px">
+          <icon-mdi-lock-outline class="text-22px text-primary" />
+          {{ $t('stars.auth.changePassword') }}
+        </h2>
+      </template>
+      <NAlert type="info" class="mb-22px">{{ $t('stars.profile.passwordNotice') }}</NAlert>
+      <p class="mb-16px text-sm opacity-75">{{ $t('stars.auth.passwordLength') }}</p>
+      <ChangePassword :action-label="$t('stars.profile.savePassword')" />
+    </NCard>
+  </div>
 </template>
+
+<style scoped>
+.profile-cover {
+  height: 128px;
+  background: #27398c url('@/assets/imgs/starlake.svg') center 60% / cover;
+}
+</style>

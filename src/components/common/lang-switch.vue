@@ -49,10 +49,10 @@ function changeLang(lang: App.I18n.LangType) {
 </script>
 
 <template>
-  <NDropdown :value="lang" :options="dropdownOptions" trigger="hover" @select="changeLang">
+  <NDropdown :value="lang" :options="dropdownOptions" trigger="click" @select="changeLang">
     <div>
       <ButtonIcon :tooltip-content="tooltipContent" tooltip-placement="left">
-        <SvgIcon icon="heroicons:language" />
+        <icon-mdi-translate />
       </ButtonIcon>
     </div>
   </NDropdown>

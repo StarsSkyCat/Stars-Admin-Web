@@ -31,21 +31,28 @@ const { columns, columnChecks, data, loading, mobilePagination, scrollX, getData
   filters: searchParams,
   columns: (): NaiveUI.TableColumn<Api.System.User>[] => [
     { type: 'selection', align: 'center', width: 48, disabled: row => isAdminRow(row) },
-    { key: 'username', title: $t('stars.fields.username'), minWidth: 120 },
-    { key: 'nickname', title: $t('stars.fields.nickname'), minWidth: 120 },
-    { key: 'email', title: $t('stars.fields.email'), minWidth: 160, render: row => formatCellValue(row.email) },
-    { key: 'phone', title: $t('stars.fields.phone'), minWidth: 120, render: row => formatCellValue(row.phone) },
-    { key: 'deptId', title: $t('stars.fields.deptId'), minWidth: 120, render: row => formatCellValue(row.deptId) },
-    { key: 'status', title: $t('stars.fields.status'), minWidth: 100, render: row => renderStatus(row.status) },
+    { key: 'username', title: $t('stars.fields.username'), minWidth: 100 },
+    { key: 'nickname', title: $t('stars.fields.nickname'), minWidth: 106 },
+    {
+      key: 'email',
+      title: $t('stars.fields.email'),
+      width: 166,
+      ellipsis: { tooltip: true },
+      render: row => formatCellValue(row.email)
+    },
+    { key: 'phone', title: $t('stars.fields.phone'), width: 128, render: row => formatCellValue(row.phone) },
+    { key: 'deptId', title: $t('stars.fields.deptId'), width: 128, render: row => formatCellValue(row.deptId) },
+    { key: 'status', title: $t('stars.fields.status'), width: 88, render: row => renderStatus(row.status) },
     {
       key: 'createdAt',
       title: $t('stars.fields.createdAt'),
-      minWidth: 170,
+      width: 182,
       render: row => formatDateTime(row.createdAt)
     },
     {
       key: 'operate',
       title: $t('common.action'),
+      align: 'center',
       width: 160,
       fixed: 'right',
       render: row => renderOperate(row)
@@ -192,103 +199,66 @@ async function handleExport() {
 
 <template>
   <div class="min-w-0">
-    <NCard :bordered="false" class="card-wrapper">
-      <NForm
-        :model="searchParams"
-        inline
-        :show-feedback="false"
-        label-placement="left"
-        class="flex-wrap gap-y-8px"
-        @submit.prevent="search"
-      >
+    <ResourcePage>
+      <TableFilters :model="searchParams" :loading="loading" @search="search" @reset="resetSearch">
         <NFormItem :label="$t('stars.fields.username')">
-          <NInput
-            v-model:value="searchParams.username"
-            clearable
-            class="!w-180px"
-            :placeholder="$t('stars.fields.username')"
-          />
+          <NInput v-model:value="searchParams.username" clearable :placeholder="$t('stars.fields.username')" />
         </NFormItem>
         <NFormItem :label="$t('stars.fields.nickname')">
-          <NInput
-            v-model:value="searchParams.nickname"
-            clearable
-            class="!w-180px"
-            :placeholder="$t('stars.fields.nickname')"
-          />
+          <NInput v-model:value="searchParams.nickname" clearable :placeholder="$t('stars.fields.nickname')" />
         </NFormItem>
         <NFormItem :label="$t('stars.fields.deptId')">
-          <NInput
-            v-model:value="searchParams.deptId"
-            clearable
-            class="!w-180px"
-            :placeholder="$t('stars.fields.deptId')"
-          />
+          <NInput v-model:value="searchParams.deptId" clearable :placeholder="$t('stars.fields.deptId')" />
         </NFormItem>
         <NFormItem :label="$t('stars.fields.status')">
           <NSelect
             v-model:value="searchParams.status"
             clearable
-            class="!w-140px"
             :options="statusOptions"
             :placeholder="$t('stars.fields.status')"
           />
         </NFormItem>
-        <NFormItem>
-          <NSpace :size="8">
-            <NButton type="primary" attr-type="submit">{{ $t('common.search') }}</NButton>
-            <NButton @click="resetSearch">{{ $t('common.reset') }}</NButton>
-          </NSpace>
-        </NFormItem>
-      </NForm>
-      <NSpace vertical :size="12" class="mt-12px">
-        <TableHeaderOperation v-model:columns="columnChecks" :loading="loading" @refresh="getData">
-          <template #prefix>
-            <NUpload
-              v-if="hasAuth('sys:user:import')"
-              :show-file-list="false"
-              accept=".xlsx"
-              :disabled="uploading"
-              :custom-request="handleImport"
-            >
-              <NButton size="small" ghost :loading="uploading">{{ $t('stars.actions.importWorkbook') }}</NButton>
-            </NUpload>
-            <NButton v-if="hasAuth('sys:user:export')" size="small" ghost :loading="exporting" @click="handleExport">
-              {{ $t('stars.actions.export') }}
-            </NButton>
-          </template>
-          <template #default>
-            <NButton v-if="hasAuth('sys:user:add')" size="small" ghost type="primary" @click="handleAdd">
-              <template #icon>
-                <icon-ic-round-plus class="text-icon" />
-              </template>
-              {{ $t('common.add') }}
-            </NButton>
-            <NPopconfirm v-if="hasAuth('sys:user:remove')" @positive-click="handleBatchDelete">
-              <template #trigger>
-                <NButton size="small" ghost type="error" :disabled="!checkedRowKeys.length">
-                  <template #icon>
-                    <icon-ic-round-delete class="text-icon" />
-                  </template>
-                  {{ $t('common.batchDelete') }}
-                </NButton>
-              </template>
-              {{ $t('common.confirmDelete') }}
-            </NPopconfirm>
-          </template>
-        </TableHeaderOperation>
-        <NDataTable
-          v-model:checked-row-keys="checkedRowKeys"
-          remote
-          :columns="columns"
-          :data="data"
-          :loading="loading"
-          :pagination="mobilePagination"
-          :scroll-x="scrollX"
-          :row-key="rowKey"
-        />
-      </NSpace>
-    </NCard>
+      </TableFilters>
+
+      <TableHeaderOperation
+        v-model:columns="columnChecks"
+        :loading="loading"
+        :can-add="hasAuth('sys:user:add')"
+        :can-delete="hasAuth('sys:user:remove')"
+        :selected-count="checkedRowKeys.length"
+        @refresh="getData"
+        @add="handleAdd"
+        @delete="handleBatchDelete"
+      >
+        <NUpload
+          v-if="hasAuth('sys:user:import')"
+          class="!w-auto"
+          :show-file-list="false"
+          accept=".xlsx"
+          :disabled="uploading"
+          :custom-request="handleImport"
+        >
+          <NButton :loading="uploading">
+            <template #icon><icon-mdi-upload-outline /></template>
+            {{ $t('stars.actions.importWorkbook') }}
+          </NButton>
+        </NUpload>
+        <NButton v-if="hasAuth('sys:user:export')" :loading="exporting" @click="handleExport">
+          <template #icon><icon-mdi-download-outline /></template>
+          {{ $t('stars.actions.export') }}
+        </NButton>
+      </TableHeaderOperation>
+      <NDataTable
+        v-model:checked-row-keys="checkedRowKeys"
+        remote
+        :columns="columns"
+        :data="data"
+        :loading="loading"
+        :pagination="mobilePagination"
+        :scroll-x="scrollX"
+        :row-key="rowKey"
+      />
+    </ResourcePage>
     <UserOperateDrawer
       v-model:show="drawerVisible"
       :operate-type="operateType"

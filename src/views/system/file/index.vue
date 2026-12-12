@@ -5,11 +5,13 @@ import type { UploadCustomRequestOptions } from 'naive-ui';
 import { formatCellValue, formatDateTime } from '@/utils/format';
 import { filesApi } from '@/service/api/system';
 import { $t } from '@/locales';
+import { useAppStore } from '@/store/modules/app';
 import { useAuth } from '@/hooks/business/auth';
 import { rowKey } from '@/hooks/business/table';
 import PopoverTriggerIcon from '@/components/common/popover-trigger-icon.vue';
 import ButtonIcon from '@/components/custom/button-icon.vue';
 
+const app = useAppStore();
 const { hasAuth } = useAuth();
 
 const files = shallowRef<Api.System.File[]>([]);
@@ -97,6 +99,7 @@ function renderOperate(row: Api.System.File) {
 }
 
 const columns = computed<NaiveUI.TableColumn<Api.System.File>[]>(() => [
+  { key: 'id', title: $t('stars.fields.fileId'), minWidth: 130 },
   { key: 'originalName', title: $t('stars.fields.originalName'), minWidth: 200 },
   {
     key: 'size',
@@ -114,46 +117,61 @@ const columns = computed<NaiveUI.TableColumn<Api.System.File>[]>(() => [
   {
     key: 'operate',
     title: $t('common.action'),
+    align: 'center',
     width: 120,
-    fixed: 'right',
+    fixed: app.isMobile ? undefined : 'right',
     render: row => renderOperate(row)
   }
 ]);
 </script>
 
 <template>
-  <div class="min-w-0">
-    <NCard :title="$t('route.system_file')" :bordered="false" class="card-wrapper">
-      <NSpace vertical :size="16">
-        <NSpace>
-          <NUpload
-            v-if="hasAuth('sys:file:add')"
-            :show-file-list="false"
-            :disabled="busy"
-            :custom-request="handleUpload"
-          >
-            <NButton type="primary" :loading="busy">{{ $t('stars.actions.upload') }}</NButton>
-          </NUpload>
-        </NSpace>
-        <NInputGroup v-if="hasAuth(['sys:file:get', 'sys:file:remove'])" class="max-w-520px">
+  <ResourcePage>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(min(330px,100%),1fr))] items-stretch gap-18px">
+      <NUpload v-if="hasAuth('sys:file:add')" :show-file-list="false" :disabled="busy" :custom-request="handleUpload">
+        <NUploadDragger>
+          <NSpin :show="busy">
+            <icon-mdi-cloud-upload-outline class="mx-auto mb-10px text-42px text-primary" />
+            <p class="font-600">{{ $t('stars.pages.dropFile') }}</p>
+          </NSpin>
+        </NUploadDragger>
+      </NUpload>
+      <section
+        v-if="hasAuth(['sys:file:get', 'sys:file:remove'])"
+        class="min-w-0 flex flex-col justify-center gap-14px rounded-10px bg-layout p-20px"
+      >
+        <h2 class="font-600">{{ $t('stars.pages.fileLookup') }}</h2>
+        <div class="flex flex-wrap gap-8px">
           <NInput
             v-model:value="fileId"
+            clearable
+            class="min-w-120px flex-1 lt-sm:basis-full"
             :placeholder="$t('stars.fields.fileId')"
             :input-props="{ inputmode: 'numeric' }"
           />
-          <NButton v-if="hasAuth('sys:file:get')" :disabled="busy" @click="download(fileId.trim())">
+          <NButton
+            v-if="hasAuth('sys:file:get')"
+            type="primary"
+            :disabled="busy || !fileId.trim()"
+            @click="download(fileId.trim())"
+          >
+            <template #icon><icon-mdi-download-outline /></template>
             {{ $t('stars.actions.download') }}
           </NButton>
           <NPopconfirm v-if="hasAuth('sys:file:remove')" @positive-click="remove(fileId.trim())">
             <template #trigger>
-              <NButton :disabled="busy" type="error" secondary>{{ $t('common.delete') }}</NButton>
+              <NButton :disabled="busy || !fileId.trim()" type="error" secondary>{{ $t('common.delete') }}</NButton>
             </template>
             {{ $t('stars.actions.confirmOperation') }}
           </NPopconfirm>
-        </NInputGroup>
-        <NEmpty v-if="!files.length" :description="$t('stars.pages.noUploads')" />
-        <NDataTable v-else :columns="columns" :data="files" :row-key="rowKey" :scroll-x="770" />
-      </NSpace>
-    </NCard>
-  </div>
+        </div>
+      </section>
+    </div>
+    <template v-if="hasAuth('sys:file:add')">
+      <NDivider />
+      <h2 class="mb-16px text-16px font-600">{{ $t('stars.pages.recentFiles') }}</h2>
+      <NEmpty v-if="!files.length" class="py-32px" :description="$t('stars.pages.noUploads')" />
+      <NDataTable v-else :columns="columns" :data="files" :row-key="rowKey" :scroll-x="900" />
+    </template>
+  </ResourcePage>
 </template>

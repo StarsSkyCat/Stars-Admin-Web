@@ -35,7 +35,11 @@ function handleClickMenu(key: RouteKey) {
     </DefineBreadcrumbContent>
     <!-- define component end: BreadcrumbContent -->
 
-    <NBreadcrumbItem v-for="item in routeStore.breadcrumbs" :key="item.key">
+    <NBreadcrumbItem
+      v-for="(item, index) in routeStore.breadcrumbs"
+      :key="item.key"
+      :class="{ 'lt-lg:hidden': index < routeStore.breadcrumbs.length - 1 }"
+    >
       <NDropdown v-if="item.options?.length" :options="item.options" @select="handleClickMenu">
         <BreadcrumbContent :breadcrumb="item" />
       </NDropdown>

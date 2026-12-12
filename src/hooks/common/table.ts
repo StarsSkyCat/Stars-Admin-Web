@@ -34,7 +34,7 @@ export function useNaiveTable<ResponseData, ApiData>(options: UseNaiveTableOptio
   const result = useTable<ResponseData, ApiData, NaiveUI.TableColumn<ApiData>, false>({
     ...options,
     getColumnChecks: cols => getColumnChecks(cols, options.getColumnVisible),
-    getColumns
+    getColumns: (cols, checks) => getColumns(cols, checks, appStore.isMobile)
   });
 
   // calculate the total width of the table this is used for horizontal scrolling
@@ -107,7 +107,8 @@ export function useNaivePaginatedTable<ResponseData, ApiData>(
   const mobilePagination = computed(() => {
     const p: PaginationProps = {
       ...pagination,
-      pageSlot: isMobile.value ? 3 : 9,
+      simple: isMobile.value || pagination.simple,
+      pageSlot: 7,
       prefix: !isMobile.value && showTotal.value ? pagination.prefix : undefined
     };
 
@@ -127,7 +128,7 @@ export function useNaivePaginatedTable<ResponseData, ApiData>(
     ...options,
     pagination: true,
     getColumnChecks: cols => getColumnChecks(cols, options.getColumnVisible),
-    getColumns,
+    getColumns: (cols, checks) => getColumns(cols, checks, appStore.isMobile),
     onFetched: data => {
       pagination.itemCount = data.total;
       pagination.pageSize = data.pageSize;
@@ -279,7 +280,11 @@ function getColumnChecks<Column extends NaiveUI.TableColumn<any>>(
   return checks;
 }
 
-function getColumns<Column extends NaiveUI.TableColumn<any>>(cols: Column[], checks: TableColumnCheck[]) {
+function getColumns<Column extends NaiveUI.TableColumn<any>>(
+  cols: Column[],
+  checks: TableColumnCheck[],
+  isMobile: boolean
+) {
   const columnMap = new Map<string, Column>();
 
   cols.forEach(column => {
@@ -297,7 +302,8 @@ function getColumns<Column extends NaiveUI.TableColumn<any>>(cols: Column[], che
     .map(check => {
       return {
         ...columnMap.get(check.key),
-        fixed: check.fixed
+        // 窄屏保留列设置，暂时解除固定，避免操作列遮挡记录。
+        fixed: isMobile || check.fixed === 'unFixed' ? undefined : check.fixed
       } as Column;
     });
 

@@ -19,7 +19,7 @@ export default defineConfig({
     }
   },
   shortcuts: {
-    'card-wrapper': 'rd-8px shadow-sm'
+    'card-wrapper': 'min-w-0 shadow-[0_3px_12px_rgb(20,32,72,0.035)]'
   },
   transformers: [transformerDirectives(), transformerVariantGroup()],
   presets: [presetWind3({ dark: 'class' }), presetSoybeanAdmin()]

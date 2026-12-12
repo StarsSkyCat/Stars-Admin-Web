@@ -93,77 +93,72 @@ async function save() {
 </script>
 
 <template>
-  <NDrawer v-model:show="show" :width="620" class="max-w-full" :mask-closable="false" :close-on-esc="!saving">
-    <NDrawerContent
-      :closable="!saving"
-      :native-scrollbar="false"
-      :title="$t(editing ? 'stars.menu.editMenu' : parent ? 'stars.menu.addChild' : 'stars.menu.addRoot')"
-    >
-      <NForm ref="formRef" :model="form" :rules="rules" :disabled="saving" @submit.prevent="save">
-        <NFormItem path="name" :label="$t('stars.fields.name')">
-          <NInput v-model:value="form.name" maxlength="64" />
+  <RecordFormDrawer
+    v-model:show="show"
+    :saving="saving"
+    :title="$t(editing ? 'stars.menu.editMenu' : parent ? 'stars.menu.addChild' : 'stars.menu.addRoot')"
+    :width="620"
+    :confirm-label="$t('stars.menu.saveMenu')"
+    @save="save"
+  >
+    <NForm ref="formRef" :model="form" :rules="rules" :disabled="saving" @submit.prevent="save">
+      <NFormItem path="name" :label="$t('stars.fields.name')">
+        <NInput v-model:value="form.name" maxlength="64" />
+      </NFormItem>
+      <NFormItem :label="$t('stars.fields.type')">
+        <NRadioGroup v-model:value="form.type">
+          <NSpace>
+            <NRadio
+              v-for="kind in kinds"
+              :key="kind"
+              :value="kind"
+              :disabled="kind === 3 && Boolean(editing?.children.length)"
+            >
+              {{ $t(`stars.options.${menuKinds[kind]}`) }}
+            </NRadio>
+          </NSpace>
+        </NRadioGroup>
+      </NFormItem>
+      <div class="grid gap-x-16px sm:grid-cols-[minmax(0,1fr)_112px]">
+        <NFormItem :label="$t('stars.fields.parentId')">
+          <NTreeSelect
+            v-model:value="form.parentId"
+            :options="parentOptions"
+            :default-expanded-keys="['0']"
+            filterable
+          />
         </NFormItem>
-        <NFormItem :label="$t('stars.fields.type')">
-          <NRadioGroup v-model:value="form.type">
-            <NSpace>
-              <NRadio
-                v-for="kind in kinds"
-                :key="kind"
-                :value="kind"
-                :disabled="kind === 3 && Boolean(editing?.children.length)"
-              >
-                {{ $t(`stars.options.${menuKinds[kind]}`) }}
-              </NRadio>
-            </NSpace>
+        <NFormItem :label="$t('stars.fields.sort')" :feedback="$t('stars.menu.sortHint')">
+          <NInputNumber class="w-full" :value="form.sort" :precision="0" @update:value="form.sort = $event ?? 0" />
+        </NFormItem>
+      </div>
+      <NFormItem v-if="form.type !== 3" :label="$t('stars.fields.path')">
+        <NInput v-model:value="form.path" maxlength="255" placeholder="/system/users" />
+      </NFormItem>
+      <NFormItem v-if="form.type === 2" :label="$t('stars.fields.component')">
+        <NInput v-model:value="form.component" maxlength="255" placeholder="/system/users/index" />
+      </NFormItem>
+      <NFormItem v-if="form.type === 3" path="perm" :label="$t('stars.fields.perm')">
+        <NInput v-model:value="form.perm" maxlength="128" placeholder="sys:user:list" />
+      </NFormItem>
+      <NFormItem :label="$t('stars.fields.icon')"><MenuIconPicker v-model="form.icon" /></NFormItem>
+      <div class="grid gap-x-16px sm:grid-cols-2">
+        <NFormItem :label="$t('stars.fields.visible')">
+          <NRadioGroup v-model:value="form.visible">
+            <NRadio :value="1">{{ $t('stars.options.visible') }}</NRadio>
+            <NRadio :value="2">{{ $t('stars.options.hidden') }}</NRadio>
           </NRadioGroup>
         </NFormItem>
-        <div class="grid gap-x-16px sm:grid-cols-[minmax(0,1fr)_112px]">
-          <NFormItem :label="$t('stars.fields.parentId')">
-            <NTreeSelect
-              v-model:value="form.parentId"
-              :options="parentOptions"
-              :default-expanded-keys="['0']"
-              filterable
-            />
-          </NFormItem>
-          <NFormItem :label="$t('stars.fields.sort')" :feedback="$t('stars.menu.sortHint')">
-            <NInputNumber class="w-full" :value="form.sort" :precision="0" @update:value="form.sort = $event ?? 0" />
-          </NFormItem>
-        </div>
-        <NFormItem v-if="form.type !== 3" :label="$t('stars.fields.path')">
-          <NInput v-model:value="form.path" maxlength="255" placeholder="/system/users" />
+        <NFormItem :label="$t('stars.fields.status')">
+          <NRadioGroup v-model:value="form.status">
+            <NRadio :value="1">{{ $t('stars.options.enabled') }}</NRadio>
+            <NRadio :value="2">{{ $t('stars.options.disabled') }}</NRadio>
+          </NRadioGroup>
         </NFormItem>
-        <NFormItem v-if="form.type === 2" :label="$t('stars.fields.component')">
-          <NInput v-model:value="form.component" maxlength="255" placeholder="/system/users/index" />
-        </NFormItem>
-        <NFormItem v-if="form.type === 3" path="perm" :label="$t('stars.fields.perm')">
-          <NInput v-model:value="form.perm" maxlength="128" placeholder="sys:user:list" />
-        </NFormItem>
-        <NFormItem :label="$t('stars.fields.icon')"><MenuIconPicker v-model="form.icon" /></NFormItem>
-        <div class="grid gap-x-16px sm:grid-cols-2">
-          <NFormItem :label="$t('stars.fields.visible')">
-            <NRadioGroup v-model:value="form.visible">
-              <NRadio :value="1">{{ $t('stars.options.visible') }}</NRadio>
-              <NRadio :value="2">{{ $t('stars.options.hidden') }}</NRadio>
-            </NRadioGroup>
-          </NFormItem>
-          <NFormItem :label="$t('stars.fields.status')">
-            <NRadioGroup v-model:value="form.status">
-              <NRadio :value="1">{{ $t('stars.options.enabled') }}</NRadio>
-              <NRadio :value="2">{{ $t('stars.options.disabled') }}</NRadio>
-            </NRadioGroup>
-          </NFormItem>
-        </div>
-        <NFormItem :label="$t('stars.fields.remark')">
-          <NInput v-model:value="form.remark" type="textarea" maxlength="500" :rows="2" />
-        </NFormItem>
-      </NForm>
-      <template #footer>
-        <NSpace justify="end">
-          <NButton :disabled="saving" @click="show = false">{{ $t('common.cancel') }}</NButton>
-          <NButton type="primary" :loading="saving" @click="save">{{ $t('stars.menu.saveMenu') }}</NButton>
-        </NSpace>
-      </template>
-    </NDrawerContent>
-  </NDrawer>
+      </div>
+      <NFormItem :label="$t('stars.fields.remark')">
+        <NInput v-model:value="form.remark" type="textarea" maxlength="500" :rows="2" />
+      </NFormItem>
+    </NForm>
+  </RecordFormDrawer>
 </template>

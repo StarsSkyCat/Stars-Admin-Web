@@ -1,4 +1,4 @@
-<script lang="ts" setup>
+<script setup lang="ts">
 import { computed } from 'vue';
 import { $t } from '@/locales';
 import { useRouterPush } from '@/hooks/common/router';
@@ -32,12 +32,15 @@ const icon = computed(() => iconMap[props.type]);
 </script>
 
 <template>
-  <div class="size-full min-h-520px flex-col-center gap-24px overflow-hidden">
-    <div class="flex text-400px text-primary">
-      <SvgIcon :local-icon="icon" />
-    </div>
-    <NButton type="primary" @click="routerPushByKey('root')">{{ $t('common.backToHome') }}</NButton>
-  </div>
+  <main class="min-h-full flex-col-center gap-24px px-24px py-40px text-center">
+    <SvgIcon :local-icon="icon" class="text-[min(76vw,38vh,360px)] text-primary" />
+    <h1 class="flex-y-center gap-12px text-22px font-600">
+      <span class="text-primary">{{ type }}</span>
+      {{ $t(`route.${type}`) }}
+    </h1>
+    <NButton type="primary" size="large" @click="routerPushByKey('root')">
+      <template #icon><icon-mdi-home-outline /></template>
+      {{ $t('common.backToHome') }}
+    </NButton>
+  </main>
 </template>
-
-<style scoped></style>

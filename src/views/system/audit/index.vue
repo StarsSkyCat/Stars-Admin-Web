@@ -6,8 +6,8 @@ import OperationLogPanel from './modules/operation-log-panel.vue';
 
 <template>
   <div class="min-w-0">
-    <NCard :bordered="false" class="card-wrapper">
-      <NTabs type="line">
+    <ResourcePage>
+      <NTabs type="line" :pane-style="{ paddingTop: '18px' }">
         <NTabPane name="login" :tab="$t('stars.pages.loginLogs')">
           <LoginLogPanel />
         </NTabPane>
@@ -18,6 +18,6 @@ import OperationLogPanel from './modules/operation-log-panel.vue';
           <OnlineSessionPanel />
         </NTabPane>
       </NTabs>
-    </NCard>
+    </ResourcePage>
   </div>
 </template>

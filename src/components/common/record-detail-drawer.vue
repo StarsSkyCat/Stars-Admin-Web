@@ -19,9 +19,9 @@ const show = defineModel<boolean>('show', { required: true });
   <NDrawer v-model:show="show" :width="480" class="max-w-full">
     <NDrawerContent :title="title" :native-scrollbar="false" closable>
       <NSpin :show="loading">
-        <NDescriptions :column="1" label-placement="left" bordered size="small">
+        <NDescriptions :column="1" label-placement="left" bordered :label-style="{ width: '34%' }">
           <NDescriptionsItem v-for="item in items" :key="item.label" :label="item.label">
-            {{ item.value }}
+            <span class="whitespace-pre-wrap break-all">{{ item.value }}</span>
           </NDescriptionsItem>
         </NDescriptions>
       </NSpin>

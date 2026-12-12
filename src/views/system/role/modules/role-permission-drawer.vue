@@ -199,7 +199,10 @@ watch([show, () => props.role?.id], ([visible]) => {
     @update:show="closeDrawer"
   >
     <NDrawerContent :closable="!saving" :native-scrollbar="false" :title="$t('stars.actions.configurePermissions')">
-      <div v-if="role" class="mb-16px text-sm opacity-75">{{ role.name }}</div>
+      <div v-if="role" class="mb-16px flex-y-center gap-8px rounded-8px bg-primary/8 p-12px font-600">
+        <icon-mdi-shield-account-outline class="shrink-0 text-22px text-primary" />
+        <span class="break-all">{{ role.name }}</span>
+      </div>
       <NSpin :show="loading">
         <NResult v-if="loadFailed" status="error" :title="$t('stars.errors.unknown')" size="small">
           <template #footer><NButton @click="load">{{ $t('common.refresh') }}</NButton></template>

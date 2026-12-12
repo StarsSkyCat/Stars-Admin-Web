@@ -6,13 +6,15 @@ import DictTypePanel from './modules/dict-type-panel.vue';
 
 <template>
   <div class="min-w-0">
-    <NTabs type="line">
-      <NTabPane name="types" :tab="$t('stars.pages.dictionaryTypes')">
-        <DictTypePanel />
-      </NTabPane>
-      <NTabPane name="items" :tab="$t('stars.pages.dictionaryItems')">
-        <DictItemPanel />
-      </NTabPane>
-    </NTabs>
+    <ResourcePage>
+      <NTabs type="line" :theme-overrides="{ tabGapMediumLine: '16px' }" :pane-style="{ paddingTop: '18px' }">
+        <NTabPane name="types" :tab="$t('stars.pages.dictionaryTypes')">
+          <DictTypePanel />
+        </NTabPane>
+        <NTabPane name="items" :tab="$t('stars.pages.dictionaryItems')">
+          <DictItemPanel />
+        </NTabPane>
+      </NTabs>
+    </ResourcePage>
   </div>
 </template>

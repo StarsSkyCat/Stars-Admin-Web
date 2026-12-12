@@ -168,61 +168,51 @@ async function save() {
 </script>
 
 <template>
-  <NDrawer v-model:show="show" :width="480" class="max-w-full" :mask-closable="false" :close-on-esc="!saving">
-    <NDrawerContent :title="title" :native-scrollbar="false" :closable="!saving">
-      <div v-if="row" class="mb-16px text-sm opacity-75">{{ row.username }}</div>
-      <NResult v-if="loadFailed" status="error" :title="$t('stars.errors.unknown')" size="small">
-        <template #footer><NButton @click="load">{{ $t('common.refresh') }}</NButton></template>
-      </NResult>
-      <NForm v-else ref="formRef" :model="model" :rules="rules" :disabled="saving || !ready" @submit.prevent="save">
-        <NAlert v-if="unavailableIds.length" type="warning" class="mb-12px">
-          {{ $t('stars.permissions.unavailableAssignments', { ids: unavailableIds.join(', ') }) }}
-        </NAlert>
-        <NFormItem v-if="kind === 'status'" path="status" :label="$t('stars.fields.status')">
-          <NRadioGroup v-model:value="model.status">
-            <NSpace>
-              <NRadio :value="1">{{ $t('stars.options.enabled') }}</NRadio>
-              <NRadio :value="2">{{ $t('stars.options.disabled') }}</NRadio>
-            </NSpace>
-          </NRadioGroup>
-        </NFormItem>
-        <NFormItem v-else-if="kind === 'password'" path="password" :label="$t('stars.fields.password')">
-          <NInput
-            v-model:value="model.password"
-            type="password"
-            show-password-on="click"
-            :input-props="{ autocomplete: 'new-password' }"
-          />
-        </NFormItem>
-        <NFormItem v-else-if="kind === 'roles'" path="roleIds" :label="$t('stars.fields.roleIds')">
-          <NSelect
-            v-model:value="model.roleIds"
-            :options="roleOptions"
-            :loading="loading"
-            multiple
-            filterable
-            :max="100"
-          />
-        </NFormItem>
-        <NFormItem v-else path="postIds" :label="$t('stars.fields.postIds')">
-          <NSelect
-            v-model:value="model.postIds"
-            :options="postOptions"
-            :loading="loading"
-            multiple
-            filterable
-            :max="100"
-          />
-        </NFormItem>
-      </NForm>
-      <template #footer>
-        <NSpace justify="end">
-          <NButton :disabled="saving" @click="show = false">{{ $t('common.cancel') }}</NButton>
-          <NButton type="primary" :disabled="!canSubmit" :loading="saving" @click="save">
-            {{ $t('common.confirm') }}
-          </NButton>
-        </NSpace>
-      </template>
-    </NDrawerContent>
-  </NDrawer>
+  <RecordFormDrawer v-model:show="show" :saving="saving" :title="title" :disabled="!canSubmit" @save="save">
+    <div v-if="row" class="mb-16px text-sm opacity-75">{{ row.username }}</div>
+    <NResult v-if="loadFailed" status="error" :title="$t('stars.errors.unknown')" size="small">
+      <template #footer><NButton @click="load">{{ $t('common.refresh') }}</NButton></template>
+    </NResult>
+    <NForm v-else ref="formRef" :model="model" :rules="rules" :disabled="saving || !ready" @submit.prevent="save">
+      <NAlert v-if="unavailableIds.length" type="warning" class="mb-12px">
+        {{ $t('stars.permissions.unavailableAssignments', { ids: unavailableIds.join(', ') }) }}
+      </NAlert>
+      <NFormItem v-if="kind === 'status'" path="status" :label="$t('stars.fields.status')">
+        <NRadioGroup v-model:value="model.status">
+          <NSpace>
+            <NRadio :value="1">{{ $t('stars.options.enabled') }}</NRadio>
+            <NRadio :value="2">{{ $t('stars.options.disabled') }}</NRadio>
+          </NSpace>
+        </NRadioGroup>
+      </NFormItem>
+      <NFormItem v-else-if="kind === 'password'" path="password" :label="$t('stars.fields.password')">
+        <NInput
+          v-model:value="model.password"
+          type="password"
+          show-password-on="click"
+          :input-props="{ autocomplete: 'new-password' }"
+        />
+      </NFormItem>
+      <NFormItem v-else-if="kind === 'roles'" path="roleIds" :label="$t('stars.fields.roleIds')">
+        <NSelect
+          v-model:value="model.roleIds"
+          :options="roleOptions"
+          :loading="loading"
+          multiple
+          filterable
+          :max="100"
+        />
+      </NFormItem>
+      <NFormItem v-else path="postIds" :label="$t('stars.fields.postIds')">
+        <NSelect
+          v-model:value="model.postIds"
+          :options="postOptions"
+          :loading="loading"
+          multiple
+          filterable
+          :max="100"
+        />
+      </NFormItem>
+    </NForm>
+  </RecordFormDrawer>
 </template>

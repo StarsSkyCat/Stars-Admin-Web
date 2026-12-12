@@ -254,7 +254,7 @@
         "back": "返回",
         "validateSuccess": "验证成功",
         "loginSuccess": "登录成功",
-        "welcomeBack": "欢迎回来，{userName} ！"
+        "welcomeBack": "欢迎回来，{userName}！"
       },
       "pwdLogin": {
         "title": "密码登录",
@@ -500,7 +500,13 @@
       "passwordLength": "密码至少 12 个字符，且不超过 72 字节",
       "reloadCaptcha": "刷新验证码",
       "profile": "个人中心",
-      "noMenus": "暂无已授权的管理入口"
+      "noMenus": "暂无已授权的管理入口",
+      "welcome": "欢迎回来",
+      "signInHint": "登录 Stars Admin 管理后台",
+      "captcha": "验证码",
+      "captchaUnavailable": "验证码服务暂不可用",
+      "retry": "重试",
+      "confirmPassword": "确认新密码"
     },
     "errors": {
       "invalid": "请求参数不正确",
@@ -534,7 +540,11 @@
       "overview": "账号概览",
       "menuCount": "已授权菜单",
       "roleCount": "角色",
-      "permissionCount": "权限码"
+      "permissionCount": "权限码",
+      "dropFile": "点击或拖放文件到此处上传",
+      "recentFiles": "本页上传记录",
+      "fileLookup": "按文件 ID 操作",
+      "shortcutSearch": "查找入口"
     },
     "profile": {
       "account": "账号信息",

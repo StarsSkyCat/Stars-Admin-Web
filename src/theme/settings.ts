@@ -4,13 +4,13 @@ export const themeSettings: App.Theme.ThemeSetting = {
   grayscale: false,
   colourWeakness: false,
   recommendColor: false,
-  themeColor: '#646cff',
-  themeRadius: 6,
+  themeColor: '#4855ce',
+  themeRadius: 8,
   otherColor: {
     info: '#2080f0',
-    success: '#52c41a',
-    warning: '#faad14',
-    error: '#f5222d'
+    success: '#14966c',
+    warning: '#d78616',
+    error: '#d53f54'
   },
   isInfoFollowPrimary: true,
   layout: {
@@ -22,7 +22,7 @@ export const themeSettings: App.Theme.ThemeSetting = {
     animateMode: 'fade-slide'
   },
   header: {
-    height: 56,
+    height: 60,
     breadcrumb: {
       visible: true,
       showIcon: true
@@ -38,13 +38,13 @@ export const themeSettings: App.Theme.ThemeSetting = {
     visible: true,
     cache: true,
     height: 44,
-    mode: 'chrome',
+    mode: 'slider',
     closeTabByMiddleClick: false
   },
   fixedHeaderAndTab: true,
   sider: {
     inverted: false,
-    width: 220,
+    width: 232,
     collapsedWidth: 64,
     mixWidth: 90,
     mixCollapsedWidth: 64,
@@ -68,9 +68,9 @@ export const themeSettings: App.Theme.ThemeSetting = {
     light: {
       colors: {
         container: 'rgb(255, 255, 255)',
-        layout: 'rgb(247, 250, 252)',
+        layout: 'rgb(244, 246, 251)',
         inverted: 'rgb(0, 20, 40)',
-        'base-text': 'rgb(31, 31, 31)'
+        'base-text': 'rgb(32, 40, 65)'
       },
       boxShadow: {
         header: '0 1px 2px rgb(0, 21, 41, 0.08)',
@@ -80,9 +80,9 @@ export const themeSettings: App.Theme.ThemeSetting = {
     },
     dark: {
       colors: {
-        container: 'rgb(28, 28, 28)',
-        layout: 'rgb(18, 18, 18)',
-        'base-text': 'rgb(224, 224, 224)'
+        container: 'rgb(28, 33, 48)',
+        layout: 'rgb(18, 22, 34)',
+        'base-text': 'rgb(229, 233, 245)'
       }
     }
   }

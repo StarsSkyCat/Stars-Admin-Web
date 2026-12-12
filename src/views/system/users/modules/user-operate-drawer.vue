@@ -114,48 +114,49 @@ async function save() {
 </script>
 
 <template>
-  <NDrawer v-model:show="show" :width="480" class="max-w-full" :mask-closable="false" :close-on-esc="!saving">
-    <NDrawerContent :title="$t(isEdit ? 'common.edit' : 'common.add')" :native-scrollbar="false" :closable="!saving">
-      <NForm ref="formRef" :model="model" :rules="rules" :disabled="saving" @submit.prevent="save">
+  <RecordFormDrawer
+    v-model:show="show"
+    :saving="saving"
+    :title="$t(isEdit ? 'common.edit' : 'common.add')"
+    @save="save"
+  >
+    <NForm ref="formRef" :model="model" :rules="rules" :disabled="saving" @submit.prevent="save">
+      <div class="grid gap-x-16px sm:grid-cols-2">
         <NFormItem path="username" :label="$t('stars.fields.username')">
           <NInput v-model:value="model.username" maxlength="64" />
         </NFormItem>
         <NFormItem path="nickname" :label="$t('stars.fields.nickname')">
           <NInput v-model:value="model.nickname" maxlength="64" />
         </NFormItem>
-        <NFormItem v-if="!isEdit" path="password" :label="$t('stars.fields.password')">
-          <NInput
-            v-model:value="model.password"
-            type="password"
-            show-password-on="click"
-            :input-props="{ autocomplete: 'new-password' }"
-          />
-        </NFormItem>
-        <NFormItem :label="$t('stars.fields.email')">
-          <NInput v-model:value="model.email" maxlength="128" />
-        </NFormItem>
-        <NFormItem :label="$t('stars.fields.phone')">
-          <NInput v-model:value="model.phone" maxlength="20" />
-        </NFormItem>
-        <NFormItem :label="$t('stars.fields.avatar')">
-          <NInput v-model:value="model.avatar" maxlength="255" />
-        </NFormItem>
+      </div>
+      <NFormItem v-if="!isEdit" path="password" :label="$t('stars.fields.password')">
+        <NInput
+          v-model:value="model.password"
+          type="password"
+          show-password-on="click"
+          :input-props="{ autocomplete: 'new-password' }"
+        />
+      </NFormItem>
+      <NFormItem :label="$t('stars.fields.email')">
+        <NInput v-model:value="model.email" maxlength="128" />
+      </NFormItem>
+      <NFormItem :label="$t('stars.fields.phone')">
+        <NInput v-model:value="model.phone" maxlength="20" />
+      </NFormItem>
+      <NFormItem :label="$t('stars.fields.avatar')">
+        <NInput v-model:value="model.avatar" maxlength="255" />
+      </NFormItem>
+      <div class="grid gap-x-16px sm:grid-cols-2">
         <NFormItem :label="$t('stars.fields.gender')">
           <NSelect v-model:value="model.gender" :options="genderOptions" />
         </NFormItem>
         <NFormItem :label="$t('stars.fields.deptId')">
           <NSelect v-model:value="model.deptId" :options="deptOptions" filterable clearable />
         </NFormItem>
-        <NFormItem :label="$t('stars.fields.remark')">
-          <NInput v-model:value="model.remark" type="textarea" maxlength="500" :rows="2" />
-        </NFormItem>
-      </NForm>
-      <template #footer>
-        <NSpace justify="end">
-          <NButton :disabled="saving" @click="show = false">{{ $t('common.cancel') }}</NButton>
-          <NButton type="primary" :loading="saving" @click="save">{{ $t('common.confirm') }}</NButton>
-        </NSpace>
-      </template>
-    </NDrawerContent>
-  </NDrawer>
+      </div>
+      <NFormItem :label="$t('stars.fields.remark')">
+        <NInput v-model:value="model.remark" type="textarea" maxlength="500" :rows="2" />
+      </NFormItem>
+    </NForm>
+  </RecordFormDrawer>
 </template>

@@ -29,7 +29,7 @@ export const useAppStore = defineStore(SetupStoreId.App, () => {
   } = useBoolean(localStg.get('mixSiderFixed') === 'Y');
 
   /** Is mobile layout */
-  const isMobile = breakpoints.smaller('sm');
+  const isMobile = breakpoints.smaller('md');
 
   /**
    * Reload page

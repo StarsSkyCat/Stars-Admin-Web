@@ -48,6 +48,7 @@ const { columns, columnChecks, data, loading, mobilePagination, scrollX, getData
     {
       key: 'operate',
       title: $t('common.action'),
+      align: 'center',
       width: 220,
       fixed: 'right',
       render: row => renderOperate(row)
@@ -187,79 +188,53 @@ async function previewCron() {
 
 <template>
   <div class="min-w-0">
-    <NCard :bordered="false" class="card-wrapper">
-      <NForm
-        :model="searchParams"
-        inline
-        :show-feedback="false"
-        label-placement="left"
-        class="flex-wrap gap-y-8px"
-        @submit.prevent="search"
-      >
+    <ResourcePage>
+      <TableFilters :model="searchParams" :loading="loading" @search="search" @reset="resetSearch">
         <NFormItem :label="$t('stars.fields.name')">
-          <NInput v-model:value="searchParams.name" clearable class="!w-180px" :placeholder="$t('stars.fields.name')" />
+          <NInput v-model:value="searchParams.name" clearable :placeholder="$t('stars.fields.name')" />
         </NFormItem>
         <NFormItem :label="$t('stars.fields.status')">
           <NSelect
             v-model:value="searchParams.status"
             clearable
-            class="!w-140px"
             :options="statusOptions"
             :placeholder="$t('stars.fields.status')"
           />
         </NFormItem>
-        <NFormItem>
-          <NSpace :size="8">
-            <NButton type="primary" attr-type="submit">{{ $t('common.search') }}</NButton>
-            <NButton @click="resetSearch">{{ $t('common.reset') }}</NButton>
-          </NSpace>
-        </NFormItem>
-      </NForm>
-      <NSpace vertical :size="12" class="mt-12px">
-        <TableHeaderOperation v-model:columns="columnChecks" :loading="loading" @refresh="getData">
-          <template #prefix>
-            <NInputGroup class="!w-320px">
-              <NInput
-                v-model:value="cron"
-                clearable
-                :placeholder="$t('stars.fields.cron')"
-                @keyup.enter="previewCron"
-              />
-              <NButton :loading="checking" @click="previewCron">{{ $t('stars.actions.cronPreview') }}</NButton>
-            </NInputGroup>
-          </template>
-          <template #default>
-            <NButton v-if="hasAuth('job:task:add')" size="small" ghost type="primary" @click="handleAdd">
-              <template #icon>
-                <icon-ic-round-plus class="text-icon" />
-              </template>
-              {{ $t('common.add') }}
-            </NButton>
-            <NPopconfirm v-if="hasAuth('job:task:remove')" @positive-click="handleBatchDelete">
-              <template #trigger>
-                <NButton size="small" ghost type="error" :disabled="!checkedRowKeys.length">
-                  <template #icon>
-                    <icon-ic-round-delete class="text-icon" />
-                  </template>
-                  {{ $t('common.batchDelete') }}
-                </NButton>
-              </template>
-              {{ $t('common.confirmDelete') }}
-            </NPopconfirm>
-          </template>
-        </TableHeaderOperation>
-        <NDataTable
-          v-model:checked-row-keys="checkedRowKeys"
-          remote
-          :columns="columns"
-          :data="data"
-          :loading="loading"
-          :pagination="mobilePagination"
-          :scroll-x="scrollX"
-          :row-key="rowKey"
-        />
-      </NSpace>
-    </NCard>
+      </TableFilters>
+
+      <TableHeaderOperation
+        v-model:columns="columnChecks"
+        :loading="loading"
+        :can-add="hasAuth('job:task:add')"
+        :can-delete="hasAuth('job:task:remove')"
+        :selected-count="checkedRowKeys.length"
+        @refresh="getData"
+        @add="handleAdd"
+        @delete="handleBatchDelete"
+      >
+        <NInputGroup class="max-w-340px">
+          <NInput
+            v-model:value="cron"
+            clearable
+            :input-props="{ 'aria-label': $t('stars.fields.cron') }"
+            placeholder="0 0 9 * * *"
+            @keyup.enter="previewCron"
+          />
+          <NButton :loading="checking" @click="previewCron">{{ $t('stars.actions.cronPreview') }}</NButton>
+        </NInputGroup>
+      </TableHeaderOperation>
+      <NDataTable
+        v-model:checked-row-keys="checkedRowKeys"
+        remote
+        :columns="columns"
+        :data="data"
+        :loading="loading"
+        :pagination="mobilePagination"
+        :scroll-x="scrollX"
+        :row-key="rowKey"
+      />
+    </ResourcePage>
     <TaskOperateDrawer
       v-model:show="drawerVisible"
       :operate-type="operateType"

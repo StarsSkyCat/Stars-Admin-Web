@@ -79,6 +79,7 @@ const { columns, columnChecks, data, loading, scrollX, getData } = useNaiveTable
     {
       key: 'operate',
       title: $t('common.action'),
+      align: 'center',
       width: 160,
       fixed: 'right',
       render: row => renderOperate(row)
@@ -221,75 +222,53 @@ async function handleSaved() {
 
 <template>
   <div class="min-w-0">
-    <NCard :bordered="false" class="card-wrapper">
-      <NForm
-        :model="searchParams"
-        inline
-        :show-feedback="false"
-        label-placement="left"
-        class="flex-wrap gap-y-8px"
-        @submit.prevent
-      >
+    <ResourcePage>
+      <TableFilters :model="searchParams" live @reset="resetSearch">
         <NFormItem :label="$t('stars.fields.name')">
-          <NInput
-            v-model:value="searchParams.keyword"
-            clearable
-            class="!w-220px"
-            :placeholder="$t('stars.menu.treeSearch')"
-          />
+          <NInput v-model:value="searchParams.keyword" clearable :placeholder="$t('stars.menu.treeSearch')" />
         </NFormItem>
         <NFormItem :label="$t('stars.fields.status')">
           <NSelect
             v-model:value="searchParams.status"
             clearable
-            class="!w-140px"
             :options="statusOptions"
             :placeholder="$t('stars.fields.status')"
           />
         </NFormItem>
-        <NFormItem>
-          <NButton @click="resetSearch">{{ $t('common.reset') }}</NButton>
-        </NFormItem>
-      </NForm>
-      <NSpace vertical :size="12" class="mt-12px">
-        <TableHeaderOperation v-model:columns="columnChecks" :loading="loading" @refresh="getData">
-          <template #prefix>
-            <NButton size="small" ghost @click="expandAll">{{ $t('stars.actions.expandAll') }}</NButton>
-            <NButton size="small" ghost @click="collapseAll">{{ $t('stars.actions.collapseAll') }}</NButton>
-          </template>
-          <template #default>
-            <NButton v-if="hasAuth('sys:menu:add')" size="small" ghost type="primary" @click="handleAddRoot">
-              <template #icon>
-                <icon-ic-round-plus class="text-icon" />
-              </template>
-              {{ $t('stars.menu.addRoot') }}
-            </NButton>
-            <NPopconfirm v-if="hasAuth('sys:menu:remove')" @positive-click="handleBatchDelete">
-              <template #trigger>
-                <NButton size="small" ghost type="error" :disabled="!checkedRowKeys.length">
-                  <template #icon>
-                    <icon-ic-round-delete class="text-icon" />
-                  </template>
-                  {{ $t('common.batchDelete') }}
-                </NButton>
-              </template>
-              {{ $t('common.confirmDelete') }}
-            </NPopconfirm>
-          </template>
-        </TableHeaderOperation>
-        <NDataTable
-          v-model:checked-row-keys="checkedRowKeys"
-          v-model:expanded-row-keys="expandedRowKeys"
-          :columns="columns"
-          :data="tableData"
-          :loading="loading"
-          :pagination="false"
-          :indent="24"
-          :scroll-x="scrollX"
-          :row-key="rowKey"
-        />
-      </NSpace>
-    </NCard>
+      </TableFilters>
+
+      <TableHeaderOperation
+        v-model:columns="columnChecks"
+        :loading="loading"
+        :can-add="hasAuth('sys:menu:add')"
+        :can-delete="hasAuth('sys:menu:remove')"
+        :selected-count="checkedRowKeys.length"
+        :add-label="$t('stars.menu.addRoot')"
+        @refresh="getData"
+        @add="handleAddRoot"
+        @delete="handleBatchDelete"
+      >
+        <NButton @click="expandAll">
+          <template #icon><icon-mdi-unfold-more-horizontal /></template>
+          {{ $t('stars.actions.expandAll') }}
+        </NButton>
+        <NButton @click="collapseAll">
+          <template #icon><icon-mdi-unfold-less-horizontal /></template>
+          {{ $t('stars.actions.collapseAll') }}
+        </NButton>
+      </TableHeaderOperation>
+      <NDataTable
+        v-model:checked-row-keys="checkedRowKeys"
+        v-model:expanded-row-keys="expandedRowKeys"
+        :columns="columns"
+        :data="tableData"
+        :loading="loading"
+        :pagination="false"
+        :indent="24"
+        :scroll-x="scrollX"
+        :row-key="rowKey"
+      />
+    </ResourcePage>
     <MenuEditor
       v-model:show="drawerVisible"
       :nodes="data"

@@ -90,40 +90,41 @@ async function save() {
 </script>
 
 <template>
-  <NDrawer v-model:show="show" :width="480" class="max-w-full" :mask-closable="false" :close-on-esc="!saving">
-    <NDrawerContent :title="$t(isEdit ? 'common.edit' : 'common.add')" :native-scrollbar="false" :closable="!saving">
-      <NForm ref="formRef" :model="model" :rules="rules" :disabled="saving" @submit.prevent="save">
-        <NFormItem path="dictType" :label="$t('stars.fields.dictType')">
-          <NInput v-model:value="model.dictType" maxlength="64" />
-        </NFormItem>
+  <RecordFormDrawer
+    v-model:show="show"
+    :saving="saving"
+    :title="$t(isEdit ? 'common.edit' : 'common.add')"
+    @save="save"
+  >
+    <NForm ref="formRef" :model="model" :rules="rules" :disabled="saving" @submit.prevent="save">
+      <NFormItem path="dictType" :label="$t('stars.fields.dictType')">
+        <NInput v-model:value="model.dictType" maxlength="64" />
+      </NFormItem>
+      <div class="grid gap-x-16px sm:grid-cols-2">
         <NFormItem path="label" :label="$t('stars.fields.label')">
           <NInput v-model:value="model.label" maxlength="64" />
         </NFormItem>
         <NFormItem path="value" :label="$t('stars.fields.value')">
           <NInput v-model:value="model.value" maxlength="64" />
         </NFormItem>
-        <NFormItem :label="$t('stars.fields.tag')">
-          <NInput v-model:value="model.tag" maxlength="32" />
-        </NFormItem>
-        <NFormItem :label="$t('stars.fields.isDefault')">
-          <NSwitch v-model:value="model.isDefault" />
-        </NFormItem>
+      </div>
+      <NFormItem :label="$t('stars.fields.tag')">
+        <NInput v-model:value="model.tag" maxlength="32" />
+      </NFormItem>
+      <NFormItem :label="$t('stars.fields.isDefault')">
+        <NSwitch v-model:value="model.isDefault" />
+      </NFormItem>
+      <div class="grid gap-x-16px sm:grid-cols-2">
         <NFormItem :label="$t('stars.fields.sort')">
           <NInputNumber v-model:value="model.sort" class="w-full" />
         </NFormItem>
         <NFormItem path="status" :label="$t('stars.fields.status')">
           <NSelect v-model:value="model.status" :options="statusOptions" />
         </NFormItem>
-        <NFormItem :label="$t('stars.fields.remark')">
-          <NInput v-model:value="model.remark" type="textarea" maxlength="500" :rows="2" />
-        </NFormItem>
-      </NForm>
-      <template #footer>
-        <NSpace justify="end">
-          <NButton :disabled="saving" @click="show = false">{{ $t('common.cancel') }}</NButton>
-          <NButton type="primary" :loading="saving" @click="save">{{ $t('common.confirm') }}</NButton>
-        </NSpace>
-      </template>
-    </NDrawerContent>
-  </NDrawer>
+      </div>
+      <NFormItem :label="$t('stars.fields.remark')">
+        <NInput v-model:value="model.remark" type="textarea" maxlength="500" :rows="2" />
+      </NFormItem>
+    </NForm>
+  </RecordFormDrawer>
 </template>

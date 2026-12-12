@@ -252,6 +252,31 @@ export function getNaiveTheme(
       ...getNaiveThemeColors(colors, settings.recommendColor),
       borderRadius: `${settings.themeRadius}px`
     },
+    Card: {
+      borderRadius: `${settings.themeRadius * 1.5}px`,
+      paddingMedium: 'var(--panel-padding)',
+      titleFontWeight: '600',
+      borderColor: 'rgb(var(--base-text-color) / 8%)',
+      color: 'rgb(var(--container-bg-color))'
+    },
+    Menu: { itemHeight: '42px' },
+    Drawer: {
+      color: 'rgb(var(--container-bg-color))',
+      titleFontWeight: '600',
+      headerPadding: '18px var(--panel-padding)',
+      bodyPadding: 'var(--panel-padding)',
+      footerPadding: '14px var(--panel-padding)'
+    },
+    DataTable: {
+      tdPaddingMedium: '10px 12px',
+      thPaddingMedium: '11px 12px',
+      thFontWeight: '600',
+      thColor: 'rgb(var(--layout-bg-color))',
+      thTextColor: 'rgb(var(--base-text-color) / 80%)',
+      tdColor: 'rgb(var(--container-bg-color))',
+      borderColor: 'rgb(var(--base-text-color) / 9%)',
+      tdColorHover: 'color-mix(in srgb, rgb(var(--primary-color)) 5%, rgb(var(--container-bg-color)))'
+    },
     LoadingBar: {
       colorLoading
     },

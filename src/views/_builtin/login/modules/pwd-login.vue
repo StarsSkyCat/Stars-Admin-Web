@@ -27,11 +27,11 @@ async function loadCaptcha() {
   loadingCaptcha.value = true;
   stopExpiration();
   captcha.value = null;
+  expired.value = false;
   model.captchaCode = '';
   try {
     const { data } = await fetchCaptcha();
     captcha.value = data;
-    expired.value = false;
     if (data?.enabled) delay.value = data.expiresIn * 1000;
   } finally {
     loadingCaptcha.value = false;
@@ -64,48 +64,72 @@ onMounted(loadCaptcha);
 </script>
 
 <template>
-  <NForm ref="formRef" :model="model" :rules="rules" size="large" :show-label="false" @submit.prevent="submit">
-    <NFormItem path="username">
+  <NForm ref="formRef" :model="model" :rules="rules" size="large" :show-require-mark="false" @submit.prevent="submit">
+    <NFormItem path="username" :label="$t('stars.fields.username')">
       <NInput
         v-model:value="model.username"
         :maxlength="64"
-        :input-props="{ autocomplete: 'username' }"
+        :input-props="{ autocomplete: 'username', 'aria-label': $t('stars.fields.username') }"
         :placeholder="$t('page.login.common.userNamePlaceholder')"
-      />
+      >
+        <template #prefix><icon-mdi-account-outline class="mr-6px text-20px opacity-55" /></template>
+      </NInput>
     </NFormItem>
-    <NFormItem path="password">
+    <NFormItem path="password" :label="$t('stars.fields.password')">
       <NInput
         v-model:value="model.password"
         type="password"
         show-password-on="click"
         :maxlength="72"
-        :input-props="{ autocomplete: 'current-password' }"
+        :input-props="{ autocomplete: 'current-password', 'aria-label': $t('stars.fields.password') }"
         :placeholder="$t('page.login.common.passwordPlaceholder')"
-      />
+      >
+        <template #prefix><icon-mdi-lock-outline class="mr-6px text-20px opacity-55" /></template>
+      </NInput>
     </NFormItem>
-    <NFormItem v-if="captcha?.enabled" path="captchaCode">
+    <NFormItem v-if="captcha?.enabled" path="captchaCode" :label="$t('stars.auth.captcha')">
       <div class="w-full flex gap-8px">
         <NInput
           v-model:value="model.captchaCode"
           :maxlength="6"
-          :input-props="{ inputmode: 'numeric' }"
+          :input-props="{ inputmode: 'numeric', 'aria-label': $t('stars.auth.captcha') }"
           :placeholder="$t('page.login.common.codePlaceholder')"
-        />
+        >
+          <template #prefix><icon-mdi-shield-check-outline class="mr-6px text-20px opacity-55" /></template>
+        </NInput>
         <NButton
-          class="shrink-0"
+          class="shrink-0 !px-6px"
           :disabled="auth.loginLoading"
           :aria-label="$t('stars.auth.reloadCaptcha')"
           @click="loadCaptcha"
         >
-          <img class="h-32px max-w-120px object-contain" :src="captcha.image" :alt="$t('stars.auth.reloadCaptcha')" />
+          <img
+            class="h-32px max-w-[min(30vw,120px)] object-contain"
+            :src="captcha.image"
+            :alt="$t('stars.auth.reloadCaptcha')"
+          />
         </NButton>
       </div>
     </NFormItem>
-    <NButton v-if="!captcha || expired" block secondary :loading="loadingCaptcha" class="mb-12px" @click="loadCaptcha">
-      {{ $t('stars.auth.reloadCaptcha') }}
-    </NButton>
-    <NButton type="primary" block attr-type="submit" :loading="auth.loginLoading" :disabled="!captcha || expired">
-      {{ $t('page.login.pwdLogin.title') }}
+    <div v-if="loadingCaptcha" class="mb-16px"><NSkeleton height="40px" /></div>
+    <NAlert v-else-if="!captcha || expired" type="warning" class="mb-16px">
+      <div class="flex flex-wrap items-center justify-between gap-8px">
+        {{ $t(expired ? 'stars.errors.captcha' : 'stars.auth.captchaUnavailable') }}
+        <NButton size="small" @click="loadCaptcha">
+          <template #icon><icon-mdi-refresh /></template>
+          {{ $t('stars.auth.retry') }}
+        </NButton>
+      </div>
+    </NAlert>
+    <NButton
+      type="primary"
+      block
+      attr-type="submit"
+      class="!h-46px"
+      :loading="auth.loginLoading"
+      :disabled="!captcha || expired"
+    >
+      {{ $t('route.login') }}
     </NButton>
   </NForm>
 </template>

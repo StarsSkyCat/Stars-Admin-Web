@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue';
 import type { PopoverPlacement } from 'naive-ui';
 import { $t } from '@/locales';
 
@@ -14,7 +13,7 @@ interface Props {
   tooltipPlacement?: PopoverPlacement;
 }
 
-const props = withDefaults(defineProps<Props>(), {
+withDefaults(defineProps<Props>(), {
   showTooltip: true,
   tooltipPlacement: 'bottom'
 });
@@ -28,29 +27,17 @@ const emit = defineEmits<Emits>();
 function handleSwitch() {
   emit('switch');
 }
-
-const icons: Record<UnionKey.ThemeScheme, string> = {
-  light: 'material-symbols:sunny',
-  dark: 'material-symbols:nightlight-rounded',
-  auto: 'material-symbols:hdr-auto'
-};
-
-const icon = computed(() => icons[props.themeSchema]);
-
-const tooltipContent = computed(() => {
-  if (!props.showTooltip) return '';
-
-  return $t('icon.themeSchema');
-});
 </script>
 
 <template>
   <ButtonIcon
-    :icon="icon"
-    :tooltip-content="tooltipContent"
+    :aria-label="$t('icon.themeSchema')"
+    :tooltip-content="showTooltip ? $t('icon.themeSchema') : ''"
     :tooltip-placement="tooltipPlacement"
     @click="handleSwitch"
-  />
+  >
+    <icon-mdi-white-balance-sunny v-if="themeSchema === 'light'" />
+    <icon-mdi-weather-night v-else-if="themeSchema === 'dark'" />
+    <icon-mdi-theme-light-dark v-else />
+  </ButtonIcon>
 </template>
-
-<style scoped></style>

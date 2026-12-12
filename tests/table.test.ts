@@ -1,8 +1,9 @@
 import { afterEach, expect, it, vi } from 'vite-plus/test';
-import { effectScope, nextTick, ref } from 'vue';
+import { effectScope, nextTick, reactive, ref } from 'vue';
 import { usePagedTable, useResourceOperate } from '@/hooks/business/table';
 
-vi.mock('@/store/modules/app', () => ({ useAppStore: () => ({ isMobile: false, locale: 'zh-CN' }) }));
+const app = reactive({ isMobile: false, locale: 'zh-CN' });
+vi.mock('@/store/modules/app', () => ({ useAppStore: () => app }));
 vi.mock('@/locales', () => ({ $t: (key: string) => key }));
 
 function result(id: string, page = 1, total = 1) {
@@ -88,4 +89,27 @@ it('切换编辑对象时忽略迟到的详情', async () => {
   await first;
   expect(table.editingData.value?.id).toBe('2');
   scope.stop();
+});
+
+it('窄屏解除列固定，切回桌面恢复用户的列设置', () => {
+  const scope = effectScope();
+  const table = scope.run(() =>
+    usePagedTable({
+      list: async () => result('1'),
+      columns: () => [{ key: 'id', title: 'ID', fixed: 'right' }]
+    })
+  )!;
+  try {
+    expect(table.columns.value[0].fixed).toBe('right');
+    table.columnChecks.value[0].fixed = 'left';
+    app.isMobile = true;
+    expect(table.columns.value[0].fixed).toBeUndefined();
+    expect(table.mobilePagination.value.simple).toBe(true);
+    app.isMobile = false;
+    expect(table.columns.value[0].fixed).toBe('left');
+    expect(table.mobilePagination.value.simple).toBeFalsy();
+  } finally {
+    app.isMobile = false;
+    scope.stop();
+  }
 });

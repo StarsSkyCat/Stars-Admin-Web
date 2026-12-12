@@ -76,9 +76,11 @@ function handleDropdown(key: DropdownKey) {
   </NButton>
   <NDropdown v-else placement="bottom" trigger="click" :options="options" @select="handleDropdown">
     <div>
-      <ButtonIcon>
-        <SvgIcon icon="ph:user-circle" class="text-icon-large" />
-        <span class="text-16px font-medium">{{ authStore.userInfo.userName }}</span>
+      <ButtonIcon :aria-label="authStore.userInfo.userName">
+        <NAvatar round :size="30" class="bg-primary/12 text-14px text-primary font-600">
+          {{ Array.from(authStore.userInfo.userName)[0]?.toUpperCase() }}
+        </NAvatar>
+        <span class="max-w-32 truncate text-14px font-medium lt-lg:hidden">{{ authStore.userInfo.userName }}</span>
       </ButtonIcon>
     </div>
   </NDropdown>

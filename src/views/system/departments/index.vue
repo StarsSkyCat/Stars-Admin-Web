@@ -36,6 +36,7 @@ const { columns, columnChecks, data, loading, scrollX, getData } = useNaiveTable
     {
       key: 'operate',
       title: $t('common.action'),
+      align: 'center',
       width: 140,
       fixed: 'right',
       render: row => renderOperate(row)
@@ -143,69 +144,51 @@ const detailItems = computed(() => {
 
 <template>
   <div class="min-w-0">
-    <NCard :bordered="false" class="card-wrapper">
-      <NForm
-        :model="searchParams"
-        inline
-        :show-feedback="false"
-        label-placement="left"
-        class="flex-wrap gap-y-8px"
-        @submit.prevent
-      >
+    <ResourcePage>
+      <TableFilters :model="searchParams" live @reset="resetSearch">
         <NFormItem :label="$t('stars.fields.name')">
-          <NInput v-model:value="searchParams.name" clearable class="!w-180px" :placeholder="$t('stars.fields.name')" />
+          <NInput v-model:value="searchParams.name" clearable :placeholder="$t('stars.fields.name')" />
         </NFormItem>
         <NFormItem :label="$t('stars.fields.status')">
           <NSelect
             v-model:value="searchParams.status"
             clearable
-            class="!w-140px"
             :options="statusOptions"
             :placeholder="$t('stars.fields.status')"
           />
         </NFormItem>
-        <NFormItem>
-          <NButton @click="resetSearch">{{ $t('common.reset') }}</NButton>
-        </NFormItem>
-      </NForm>
-      <NSpace vertical :size="12" class="mt-12px">
-        <TableHeaderOperation v-model:columns="columnChecks" :loading="loading" @refresh="getData">
-          <template #prefix>
-            <NButton size="small" ghost @click="expandAll">{{ $t('stars.actions.expandAll') }}</NButton>
-            <NButton size="small" ghost @click="collapseAll">{{ $t('stars.actions.collapseAll') }}</NButton>
-          </template>
-          <template #default>
-            <NButton v-if="hasAuth('sys:dept:add')" size="small" ghost type="primary" @click="handleAdd">
-              <template #icon>
-                <icon-ic-round-plus class="text-icon" />
-              </template>
-              {{ $t('common.add') }}
-            </NButton>
-            <NPopconfirm v-if="hasAuth('sys:dept:remove')" @positive-click="handleBatchDelete">
-              <template #trigger>
-                <NButton size="small" ghost type="error" :disabled="!checkedRowKeys.length">
-                  <template #icon>
-                    <icon-ic-round-delete class="text-icon" />
-                  </template>
-                  {{ $t('common.batchDelete') }}
-                </NButton>
-              </template>
-              {{ $t('common.confirmDelete') }}
-            </NPopconfirm>
-          </template>
-        </TableHeaderOperation>
-        <NDataTable
-          v-model:checked-row-keys="checkedRowKeys"
-          v-model:expanded-row-keys="expandedRowKeys"
-          :columns="columns"
-          :data="treeData"
-          :loading="loading"
-          :pagination="false"
-          :scroll-x="scrollX"
-          :row-key="rowKey"
-        />
-      </NSpace>
-    </NCard>
+      </TableFilters>
+
+      <TableHeaderOperation
+        v-model:columns="columnChecks"
+        :loading="loading"
+        :can-add="hasAuth('sys:dept:add')"
+        :can-delete="hasAuth('sys:dept:remove')"
+        :selected-count="checkedRowKeys.length"
+        @refresh="getData"
+        @add="handleAdd"
+        @delete="handleBatchDelete"
+      >
+        <NButton @click="expandAll">
+          <template #icon><icon-mdi-unfold-more-horizontal /></template>
+          {{ $t('stars.actions.expandAll') }}
+        </NButton>
+        <NButton @click="collapseAll">
+          <template #icon><icon-mdi-unfold-less-horizontal /></template>
+          {{ $t('stars.actions.collapseAll') }}
+        </NButton>
+      </TableHeaderOperation>
+      <NDataTable
+        v-model:checked-row-keys="checkedRowKeys"
+        v-model:expanded-row-keys="expandedRowKeys"
+        :columns="columns"
+        :data="treeData"
+        :loading="loading"
+        :pagination="false"
+        :scroll-x="scrollX"
+        :row-key="rowKey"
+      />
+    </ResourcePage>
     <DepartmentOperateDrawer
       v-model:show="drawerVisible"
       :operate-type="operateType"

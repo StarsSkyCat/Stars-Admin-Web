@@ -37,6 +37,7 @@ const { columns, columnChecks, data, loading, mobilePagination, scrollX, getData
     {
       key: 'operate',
       title: $t('common.action'),
+      align: 'center',
       width: 160,
       fixed: 'right',
       render: row => renderOperate(row)
@@ -110,75 +111,42 @@ async function lookupActiveDictionary() {
 
 <template>
   <div class="min-w-0">
-    <NCard :bordered="false" class="card-wrapper">
-      <NForm
-        :model="searchParams"
-        inline
-        :show-feedback="false"
-        label-placement="left"
-        class="flex-wrap gap-y-8px"
-        @submit.prevent="search"
-      >
-        <NFormItem :label="$t('stars.fields.dictType')">
-          <NInput
-            v-model:value="searchParams.dictType"
-            clearable
-            class="!w-180px"
-            :placeholder="$t('stars.fields.dictType')"
-          />
-        </NFormItem>
-        <NFormItem>
-          <NSpace :size="8">
-            <NButton type="primary" attr-type="submit">{{ $t('common.search') }}</NButton>
-            <NButton @click="resetSearch">{{ $t('common.reset') }}</NButton>
-          </NSpace>
-        </NFormItem>
-      </NForm>
-      <NSpace vertical :size="12" class="mt-12px">
-        <TableHeaderOperation v-model:columns="columnChecks" :loading="loading" @refresh="getData">
-          <template #prefix>
-            <NInputGroup>
-              <NInput
-                v-model:value="activeType"
-                class="!w-180px"
-                :placeholder="$t('stars.fields.dictType')"
-                @keyup.enter="lookupActiveDictionary"
-              />
-              <NButton @click="lookupActiveDictionary">{{ $t('stars.actions.activeDictionary') }}</NButton>
-            </NInputGroup>
-          </template>
-          <template #default>
-            <NButton v-if="hasAuth('sys:dict:add')" size="small" ghost type="primary" @click="handleAdd">
-              <template #icon>
-                <icon-ic-round-plus class="text-icon" />
-              </template>
-              {{ $t('common.add') }}
-            </NButton>
-            <NPopconfirm v-if="hasAuth('sys:dict:remove')" @positive-click="handleBatchDelete">
-              <template #trigger>
-                <NButton size="small" ghost type="error" :disabled="!checkedRowKeys.length">
-                  <template #icon>
-                    <icon-ic-round-delete class="text-icon" />
-                  </template>
-                  {{ $t('common.batchDelete') }}
-                </NButton>
-              </template>
-              {{ $t('common.confirmDelete') }}
-            </NPopconfirm>
-          </template>
-        </TableHeaderOperation>
-        <NDataTable
-          v-model:checked-row-keys="checkedRowKeys"
-          remote
-          :columns="columns"
-          :data="data"
-          :loading="loading"
-          :pagination="mobilePagination"
-          :scroll-x="scrollX"
-          :row-key="rowKey"
+    <TableFilters :model="searchParams" :loading="loading" @search="search" @reset="resetSearch">
+      <NFormItem :label="$t('stars.fields.dictType')">
+        <NInput v-model:value="searchParams.dictType" clearable :placeholder="$t('stars.fields.dictType')" />
+      </NFormItem>
+    </TableFilters>
+
+    <TableHeaderOperation
+      v-model:columns="columnChecks"
+      :loading="loading"
+      :can-add="hasAuth('sys:dict:add')"
+      :can-delete="hasAuth('sys:dict:remove')"
+      :selected-count="checkedRowKeys.length"
+      @refresh="getData"
+      @add="handleAdd"
+      @delete="handleBatchDelete"
+    >
+      <NInputGroup class="max-w-350px">
+        <NInput
+          v-model:value="activeType"
+          :placeholder="$t('stars.fields.dictType')"
+          @keyup.enter="lookupActiveDictionary"
         />
-      </NSpace>
-    </NCard>
+        <NButton @click="lookupActiveDictionary">{{ $t('stars.actions.activeDictionary') }}</NButton>
+      </NInputGroup>
+    </TableHeaderOperation>
+    <NDataTable
+      v-model:checked-row-keys="checkedRowKeys"
+      remote
+      :columns="columns"
+      :data="data"
+      :loading="loading"
+      :pagination="mobilePagination"
+      :scroll-x="scrollX"
+      :row-key="rowKey"
+    />
+
     <DictItemOperateDrawer
       v-model:show="drawerVisible"
       :operate-type="operateType"

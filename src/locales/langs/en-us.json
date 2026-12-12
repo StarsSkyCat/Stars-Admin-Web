@@ -254,7 +254,7 @@
         "back": "Back",
         "validateSuccess": "Verification passed",
         "loginSuccess": "Login successfully",
-        "welcomeBack": "Welcome back, {userName} !"
+        "welcomeBack": "Welcome back, {userName}!"
       },
       "pwdLogin": {
         "title": "Password Login",
@@ -500,7 +500,13 @@
       "passwordLength": "Use at least 12 characters and at most 72 bytes.",
       "reloadCaptcha": "Refresh verification code",
       "profile": "My profile",
-      "noMenus": "No management pages are assigned."
+      "noMenus": "No management pages are assigned.",
+      "welcome": "Welcome back",
+      "signInHint": "Sign in to Stars Admin",
+      "captcha": "Verification code",
+      "captchaUnavailable": "Verification service unavailable",
+      "retry": "Retry",
+      "confirmPassword": "Confirm new password"
     },
     "errors": {
       "invalid": "Invalid request parameters.",
@@ -534,7 +540,11 @@
       "overview": "Account overview",
       "menuCount": "Granted menus",
       "roleCount": "Roles",
-      "permissionCount": "Permissions"
+      "permissionCount": "Permissions",
+      "dropFile": "Click or drop a file here to upload",
+      "recentFiles": "Uploads on this page",
+      "fileLookup": "Find by file ID",
+      "shortcutSearch": "Find a shortcut"
     },
     "profile": {
       "account": "Account details",

@@ -27,13 +27,18 @@ const props = withDefaults(defineProps<Props>(), {
   zIndex: 98
 });
 
-const DEFAULT_CLASS = 'h-[36px] text-icon';
+const DEFAULT_CLASS = 'button-icon h-[36px] text-icon';
 </script>
 
 <template>
   <NTooltip :placement="tooltipPlacement" :z-index="zIndex" :disabled="!tooltipContent">
     <template #trigger>
-      <NButton quaternary :class="twMerge(DEFAULT_CLASS, props.class)" v-bind="$attrs">
+      <NButton
+        :aria-label="tooltipContent || undefined"
+        quaternary
+        :class="twMerge(DEFAULT_CLASS, props.class)"
+        v-bind="$attrs"
+      >
         <div class="flex-center gap-8px">
           <slot>
             <SvgIcon :icon="icon" />

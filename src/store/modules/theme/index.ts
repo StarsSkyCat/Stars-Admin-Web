@@ -2,7 +2,7 @@ import { computed, effectScope, onScopeDispose, ref, toRefs, watch } from 'vue';
 import type { Ref } from 'vue';
 import { useDateFormat, useEventListener, useNow, usePreferredColorScheme } from '@vueuse/core';
 import { defineStore } from 'pinia';
-import { getPaletteColorByNumber } from '@sa/color';
+import { getPaletteColorByNumber, mixColor } from '@sa/color';
 import { localStg } from '@/utils/storage';
 import { SetupStoreId } from '@/enum';
 import { useAuthStore } from '../auth';
@@ -55,8 +55,21 @@ export const useThemeStore = defineStore(SetupStoreId.Theme, () => {
     return colors;
   });
 
+  // 深色模式下使用较亮的强调色，保留用户在主题面板中选择的原色。
+  const displayColors = computed<App.Theme.ThemeColor>(() => {
+    const colors = themeColors.value;
+    if (!darkMode.value) return colors;
+    return {
+      primary: mixColor(colors.primary, '#ffffff', 0.44),
+      info: mixColor(colors.info, '#ffffff', 0.44),
+      success: mixColor(colors.success, '#ffffff', 0.35),
+      warning: mixColor(colors.warning, '#ffffff', 0.35),
+      error: mixColor(colors.error, '#ffffff', 0.35)
+    };
+  });
+
   /** Naive theme */
-  const naiveTheme = computed(() => getNaiveTheme(themeColors.value, settings.value, naiveThemeOverrides.value));
+  const naiveTheme = computed(() => getNaiveTheme(displayColors.value, settings.value, naiveThemeOverrides.value));
 
   /**
    * Settings json
@@ -168,7 +181,7 @@ export const useThemeStore = defineStore(SetupStoreId.Theme, () => {
   /** Setup theme vars to global */
   function setupThemeVarsToGlobal() {
     const { themeTokens, darkThemeTokens } = createThemeToken(
-      themeColors.value,
+      displayColors.value,
       settings.value.tokens,
       settings.value.recommendColor
     );
@@ -258,10 +271,10 @@ export const useThemeStore = defineStore(SetupStoreId.Theme, () => {
 
     // themeColors change, update css vars and storage theme color
     watch(
-      themeColors,
-      val => {
+      displayColors,
+      () => {
         setupThemeVarsToGlobal();
-        localStg.set('themeColor', val.primary);
+        localStg.set('themeColor', themeColors.value.primary);
       },
       { immediate: true }
     );
@@ -285,6 +298,7 @@ export const useThemeStore = defineStore(SetupStoreId.Theme, () => {
     ...toRefs(settings.value),
     darkMode,
     themeColors,
+    displayColors,
     naiveTheme,
     settingsJson,
     watermarkContent,

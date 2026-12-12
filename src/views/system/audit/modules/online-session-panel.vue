@@ -49,6 +49,7 @@ const { columns, columnChecks, data, loading, mobilePagination, scrollX, getData
     {
       key: 'operate',
       title: $t('common.action'),
+      align: 'center',
       width: 80,
       fixed: 'right',
       render: row => renderOperate(row)
@@ -86,19 +87,15 @@ async function handleForceLogout(row: Api.System.OnlineSession) {
 
 <template>
   <div class="min-w-0">
-    <NSpace vertical :size="12">
-      <TableHeaderOperation v-model:columns="columnChecks" :loading="loading" @refresh="getData">
-        <template #default />
-      </TableHeaderOperation>
-      <NDataTable
-        remote
-        :columns="columns"
-        :data="data"
-        :loading="loading"
-        :pagination="mobilePagination"
-        :scroll-x="scrollX"
-        :row-key="rowKey"
-      />
-    </NSpace>
+    <TableHeaderOperation v-model:columns="columnChecks" :loading="loading" @refresh="getData" />
+    <NDataTable
+      remote
+      :columns="columns"
+      :data="data"
+      :loading="loading"
+      :pagination="mobilePagination"
+      :scroll-x="scrollX"
+      :row-key="rowKey"
+    />
   </div>
 </template>

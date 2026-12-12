@@ -56,25 +56,17 @@ async function save() {
 </script>
 
 <template>
-  <NDrawer v-model:show="show" :width="480" class="max-w-full" :mask-closable="false" :close-on-esc="!saving">
-    <NDrawerContent :title="$t('stars.actions.status')" :native-scrollbar="false" :closable="!saving">
-      <div v-if="row" class="mb-16px text-sm opacity-75">{{ row.name }}</div>
-      <NForm ref="formRef" :model="model" :rules="rules" :disabled="saving" @submit.prevent="save">
-        <NFormItem path="status" :label="$t('stars.fields.status')">
-          <NRadioGroup v-model:value="model.status">
-            <NSpace>
-              <NRadio :value="1">{{ $t('stars.options.enabled') }}</NRadio>
-              <NRadio :value="2">{{ $t('stars.options.disabled') }}</NRadio>
-            </NSpace>
-          </NRadioGroup>
-        </NFormItem>
-      </NForm>
-      <template #footer>
-        <NSpace justify="end">
-          <NButton :disabled="saving" @click="show = false">{{ $t('common.cancel') }}</NButton>
-          <NButton type="primary" :loading="saving" @click="save">{{ $t('common.confirm') }}</NButton>
-        </NSpace>
-      </template>
-    </NDrawerContent>
-  </NDrawer>
+  <RecordFormDrawer v-model:show="show" :saving="saving" :title="$t('stars.actions.status')" @save="save">
+    <div v-if="row" class="mb-16px text-sm opacity-75">{{ row.name }}</div>
+    <NForm ref="formRef" :model="model" :rules="rules" :disabled="saving" @submit.prevent="save">
+      <NFormItem path="status" :label="$t('stars.fields.status')">
+        <NRadioGroup v-model:value="model.status">
+          <NSpace>
+            <NRadio :value="1">{{ $t('stars.options.enabled') }}</NRadio>
+            <NRadio :value="2">{{ $t('stars.options.disabled') }}</NRadio>
+          </NSpace>
+        </NRadioGroup>
+      </NFormItem>
+    </NForm>
+  </RecordFormDrawer>
 </template>

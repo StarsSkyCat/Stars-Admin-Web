@@ -2,11 +2,13 @@
 import { computed } from 'vue';
 import { VueDraggable } from 'vue-draggable-plus';
 import { $t } from '@/locales';
+import { useAppStore } from '@/store/modules/app';
 
 defineOptions({
   name: 'TableColumnSetting'
 });
 
+const app = useAppStore();
 const columns = defineModel<NaiveUI.TableColumnCheck[]>('columns', {
   required: true
 });
@@ -62,11 +64,11 @@ function toggleSelectAll(checked: boolean) {
 <template>
   <NPopover placement="bottom-end" trigger="click">
     <template #trigger>
-      <NButton size="small">
+      <NButton :aria-label="$t('common.columnSetting')">
         <template #icon>
           <icon-ant-design-setting-outlined class="text-icon" />
         </template>
-        {{ $t('common.columnSetting') }}
+        <span class="lt-md:hidden">{{ $t('common.columnSetting') }}</span>
       </NButton>
     </template>
     <div>
@@ -82,7 +84,12 @@ function toggleSelectAll(checked: boolean) {
         </NCheckbox>
       </div>
       <NDivider class="!my-4px" />
-      <VueDraggable v-model="columns" :animation="150" filter=".none_draggable" class="max-h-[200px] overflow-y-auto">
+      <VueDraggable
+        v-model="columns"
+        :animation="150"
+        filter=".none_draggable"
+        class="max-h-[min(360px,50vh)] overflow-y-auto"
+      >
         <div
           v-for="item in columns"
           :key="item.key"
@@ -99,6 +106,7 @@ function toggleSelectAll(checked: boolean) {
             </NCheckbox>
           </div>
           <ButtonIcon
+            v-if="!app.isMobile"
             :disabled="!item.checked"
             :focusable="false"
             :tooltip-content="$t(tooltipRecord[item.fixed!])"

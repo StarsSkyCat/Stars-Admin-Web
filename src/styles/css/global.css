@@ -13,3 +13,13 @@ html {
   overflow-x: hidden;
   color: rgb(var(--base-text-color));
 }
+
+:root {
+  --panel-padding: 22px;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --panel-padding: 14px;
+  }
+}

@@ -91,40 +91,39 @@ async function save() {
 </script>
 
 <template>
-  <NDrawer v-model:show="show" :width="480" class="max-w-full" :mask-closable="false" :close-on-esc="!saving">
-    <NDrawerContent :title="$t(isEdit ? 'common.edit' : 'common.add')" :native-scrollbar="false" :closable="!saving">
-      <NForm ref="formRef" :model="model" :rules="rules" :disabled="saving" @submit.prevent="save">
+  <RecordFormDrawer
+    v-model:show="show"
+    :saving="saving"
+    :title="$t(isEdit ? 'common.edit' : 'common.add')"
+    @save="save"
+  >
+    <NForm ref="formRef" :model="model" :rules="rules" :disabled="saving" @submit.prevent="save">
+      <div class="grid gap-x-16px sm:grid-cols-2">
         <NFormItem path="name" :label="$t('stars.fields.name')">
           <NInput v-model:value="model.name" maxlength="64" />
         </NFormItem>
         <NFormItem :label="$t('stars.fields.taskGroup')">
           <NInput v-model:value="model.taskGroup" maxlength="64" />
         </NFormItem>
-        <NFormItem path="target" :label="$t('stars.fields.target')">
-          <NInput v-model:value="model.target" maxlength="255" />
-        </NFormItem>
-        <NFormItem path="cron" :label="$t('stars.fields.cron')">
-          <NInput v-model:value="model.cron" maxlength="64" />
-        </NFormItem>
-        <NFormItem :label="$t('stars.fields.params')">
-          <NInput v-model:value="model.params" type="textarea" :rows="3" />
-        </NFormItem>
-        <NFormItem :label="$t('stars.fields.misfirePolicy')">
-          <NSelect v-model:value="model.misfirePolicy" :options="misfireOptions" />
-        </NFormItem>
-        <NFormItem :label="$t('stars.fields.concurrent')">
-          <NSwitch v-model:value="model.concurrent" />
-        </NFormItem>
-        <NFormItem :label="$t('stars.fields.remark')">
-          <NInput v-model:value="model.remark" type="textarea" maxlength="500" :rows="2" />
-        </NFormItem>
-      </NForm>
-      <template #footer>
-        <NSpace justify="end">
-          <NButton :disabled="saving" @click="show = false">{{ $t('common.cancel') }}</NButton>
-          <NButton type="primary" :loading="saving" @click="save">{{ $t('common.confirm') }}</NButton>
-        </NSpace>
-      </template>
-    </NDrawerContent>
-  </NDrawer>
+      </div>
+      <NFormItem path="target" :label="$t('stars.fields.target')">
+        <NInput v-model:value="model.target" maxlength="255" />
+      </NFormItem>
+      <NFormItem path="cron" :label="$t('stars.fields.cron')">
+        <NInput v-model:value="model.cron" maxlength="64" />
+      </NFormItem>
+      <NFormItem :label="$t('stars.fields.params')">
+        <NInput v-model:value="model.params" type="textarea" :rows="3" />
+      </NFormItem>
+      <NFormItem :label="$t('stars.fields.misfirePolicy')">
+        <NSelect v-model:value="model.misfirePolicy" :options="misfireOptions" />
+      </NFormItem>
+      <NFormItem :label="$t('stars.fields.concurrent')">
+        <NSwitch v-model:value="model.concurrent" />
+      </NFormItem>
+      <NFormItem :label="$t('stars.fields.remark')">
+        <NInput v-model:value="model.remark" type="textarea" maxlength="500" :rows="2" />
+      </NFormItem>
+    </NForm>
+  </RecordFormDrawer>
 </template>

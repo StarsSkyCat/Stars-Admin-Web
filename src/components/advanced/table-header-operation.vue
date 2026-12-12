@@ -1,74 +1,41 @@
 <script setup lang="ts">
 import { $t } from '@/locales';
 
-defineOptions({
-  name: 'TableHeaderOperation'
-});
-
 interface Props {
-  itemAlign?: NaiveUI.Align;
-  disabledDelete?: boolean;
+  canAdd?: boolean;
+  canDelete?: boolean;
+  addLabel?: string;
+  selectedCount?: number;
   loading?: boolean;
 }
 
 defineProps<Props>();
-
-interface Emits {
-  (e: 'add'): void;
-  (e: 'delete'): void;
-  (e: 'refresh'): void;
-}
-
-const emit = defineEmits<Emits>();
-
-const columns = defineModel<NaiveUI.TableColumnCheck[]>('columns', {
-  default: () => []
-});
-
-function add() {
-  emit('add');
-}
-
-function batchDelete() {
-  emit('delete');
-}
-
-function refresh() {
-  emit('refresh');
-}
+const emit = defineEmits<{ add: []; delete: []; refresh: [] }>();
+const columns = defineModel<NaiveUI.TableColumnCheck[]>('columns', { required: true });
 </script>
 
 <template>
-  <NSpace :align="itemAlign" wrap justify="end" class="lt-sm:w-200px">
-    <slot name="prefix"></slot>
-    <slot name="default">
-      <NButton size="small" ghost type="primary" @click="add">
-        <template #icon>
-          <icon-ic-round-plus class="text-icon" />
-        </template>
-        {{ $t('common.add') }}
-      </NButton>
-      <NPopconfirm @positive-click="batchDelete">
-        <template #trigger>
-          <NButton size="small" ghost type="error" :disabled="disabledDelete">
-            <template #icon>
-              <icon-ic-round-delete class="text-icon" />
-            </template>
-            {{ $t('common.batchDelete') }}
-          </NButton>
-        </template>
-        {{ $t('common.confirmDelete') }}
-      </NPopconfirm>
-    </slot>
-    <NButton size="small" @click="refresh">
-      <template #icon>
-        <icon-mdi-refresh class="text-icon" :class="{ 'animate-spin': loading }" />
-      </template>
-      {{ $t('common.refresh') }}
+  <div class="mb-16px flex flex-wrap items-center gap-10px">
+    <NButton v-if="canAdd" type="primary" @click="emit('add')">
+      <template #icon><icon-ic-round-plus /></template>
+      {{ addLabel || $t('common.add') }}
     </NButton>
-    <TableColumnSetting v-model:columns="columns" />
-    <slot name="suffix"></slot>
-  </NSpace>
+    <NPopconfirm v-if="canDelete" @positive-click="emit('delete')">
+      <template #trigger>
+        <NButton secondary type="error" :disabled="!selectedCount || loading">
+          <template #icon><icon-ic-round-delete /></template>
+          {{ $t('common.batchDelete') }}{{ selectedCount ? ' (' + selectedCount + ')' : '' }}
+        </NButton>
+      </template>
+      {{ $t('common.confirmDelete') }}
+    </NPopconfirm>
+    <slot />
+    <div class="ml-auto flex items-center gap-8px">
+      <NButton :aria-label="$t('common.refresh')" :loading="loading" @click="emit('refresh')">
+        <template #icon><icon-mdi-refresh /></template>
+        <span class="lt-md:hidden">{{ $t('common.refresh') }}</span>
+      </NButton>
+      <TableColumnSetting v-model:columns="columns" />
+    </div>
+  </div>
 </template>
-
-<style scoped></style>

@@ -24,6 +24,7 @@ const { columns, columnChecks, data, loading, mobilePagination, scrollX, getData
     {
       key: 'operate',
       title: $t('common.action'),
+      align: 'center',
       width: 160,
       fixed: 'right',
       render: row => renderOperate(row)
@@ -94,52 +95,32 @@ async function handleRefreshCache() {
 
 <template>
   <div class="min-w-0">
-    <NCard :bordered="false" class="card-wrapper">
-      <NSpace vertical :size="12">
-        <TableHeaderOperation v-model:columns="columnChecks" :loading="loading" @refresh="getData">
-          <template #prefix>
-            <NButton
-              v-if="hasAuth('sys:dict:refresh')"
-              size="small"
-              ghost
-              :loading="refreshing"
-              @click="handleRefreshCache"
-            >
-              {{ $t('stars.actions.refreshCache') }}
-            </NButton>
-          </template>
-          <template #default>
-            <NButton v-if="hasAuth('sys:dict:add')" size="small" ghost type="primary" @click="handleAdd">
-              <template #icon>
-                <icon-ic-round-plus class="text-icon" />
-              </template>
-              {{ $t('common.add') }}
-            </NButton>
-            <NPopconfirm v-if="hasAuth('sys:dict:remove')" @positive-click="handleBatchDelete">
-              <template #trigger>
-                <NButton size="small" ghost type="error" :disabled="!checkedRowKeys.length">
-                  <template #icon>
-                    <icon-ic-round-delete class="text-icon" />
-                  </template>
-                  {{ $t('common.batchDelete') }}
-                </NButton>
-              </template>
-              {{ $t('common.confirmDelete') }}
-            </NPopconfirm>
-          </template>
-        </TableHeaderOperation>
-        <NDataTable
-          v-model:checked-row-keys="checkedRowKeys"
-          remote
-          :columns="columns"
-          :data="data"
-          :loading="loading"
-          :pagination="mobilePagination"
-          :scroll-x="scrollX"
-          :row-key="rowKey"
-        />
-      </NSpace>
-    </NCard>
+    <TableHeaderOperation
+      v-model:columns="columnChecks"
+      :loading="loading"
+      :can-add="hasAuth('sys:dict:add')"
+      :can-delete="hasAuth('sys:dict:remove')"
+      :selected-count="checkedRowKeys.length"
+      @refresh="getData"
+      @add="handleAdd"
+      @delete="handleBatchDelete"
+    >
+      <NButton v-if="hasAuth('sys:dict:refresh')" :loading="refreshing" @click="handleRefreshCache">
+        <template #icon><icon-mdi-cached /></template>
+        {{ $t('stars.actions.refreshCache') }}
+      </NButton>
+    </TableHeaderOperation>
+    <NDataTable
+      v-model:checked-row-keys="checkedRowKeys"
+      remote
+      :columns="columns"
+      :data="data"
+      :loading="loading"
+      :pagination="mobilePagination"
+      :scroll-x="scrollX"
+      :row-key="rowKey"
+    />
+
     <DictTypeOperateDrawer
       v-model:show="drawerVisible"
       :operate-type="operateType"

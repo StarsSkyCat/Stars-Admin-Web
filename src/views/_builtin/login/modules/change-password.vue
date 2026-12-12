@@ -40,7 +40,7 @@ async function submit() {
 </script>
 
 <template>
-  <NForm ref="formRef" :model="model" :rules="rules" @submit.prevent="submit">
+  <NForm ref="formRef" size="large" :model="model" :rules="rules" @submit.prevent="submit">
     <NFormItem path="oldPassword" :label="$t('stars.auth.oldPassword')">
       <NInput
         v-model:value="model.oldPassword"
@@ -57,8 +57,14 @@ async function submit() {
         :input-props="{ autocomplete: 'new-password' }"
       />
     </NFormItem>
-    <NFormItem path="confirmPassword" :label="$t('page.login.common.confirmPasswordPlaceholder')">
-      <NInput v-model:value="model.confirmPassword" type="password" :input-props="{ autocomplete: 'new-password' }" />
+    <NFormItem path="confirmPassword" :label="$t('stars.auth.confirmPassword')">
+      <NInput
+        v-model:value="model.confirmPassword"
+        :placeholder="$t('page.login.common.confirmPasswordPlaceholder')"
+        type="password"
+        show-password-on="click"
+        :input-props="{ autocomplete: 'new-password' }"
+      />
     </NFormItem>
     <NButton block type="primary" attr-type="submit" :loading="saving">
       {{ actionLabel || $t('common.confirm') }}
