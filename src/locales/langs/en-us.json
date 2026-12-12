@@ -374,7 +374,6 @@
   },
   "stars": {
     "fields": {
-      "id": "ID",
       "username": "Username",
       "nickname": "Display name",
       "password": "Password",
@@ -395,7 +394,6 @@
       "updatedAt": "Updated",
       "code": "Code",
       "dataScope": "Data scope",
-      "menuIds": "Menus and actions",
       "deptIds": "Departments",
       "type": "Type",
       "path": "Path",
@@ -432,7 +430,10 @@
       "misfirePolicy": "Misfire policy",
       "concurrent": "Allow concurrent runs",
       "startedAt": "Started",
-      "errorCode": "Error code"
+      "errorCode": "Error code",
+      "originalName": "Original file name",
+      "size": "Size",
+      "mime": "Type"
     },
     "actions": {
       "confirmOperation": "Confirm this operation?",
@@ -442,8 +443,6 @@
       "resetPassword": "Reset password",
       "roles": "Assign roles",
       "posts": "Assign posts",
-      "menuGrant": "Grant menus",
-      "scope": "Data scope",
       "batchLimit": "Select up to 100 items",
       "refreshCache": "Refresh cache",
       "export": "Export",
@@ -462,7 +461,9 @@
       "cronPreview": "Preview run times",
       "queued": "Task queued. Check the log for the result.",
       "skipped": "Run skipped.",
-      "configurePermissions": "Configure permissions"
+      "configurePermissions": "Configure permissions",
+      "expandAll": "Expand all",
+      "collapseAll": "Collapse all"
     },
     "options": {
       "enabled": "Enabled",
@@ -528,7 +529,12 @@
       "operationLogs": "Operation logs",
       "online": "Online sessions",
       "apiReady": "API ready",
-      "apiUnavailable": "API unavailable"
+      "apiUnavailable": "API unavailable",
+      "shortcuts": "Shortcuts",
+      "overview": "Account overview",
+      "menuCount": "Granted menus",
+      "roleCount": "Roles",
+      "permissionCount": "Permissions"
     },
     "profile": {
       "account": "Account details",
@@ -542,6 +548,7 @@
       "scopeTab": "Data scope",
       "menuHint": "Directories, pages and actions are granted independently. Selecting a parent leaves child permissions unchanged.",
       "scopeHint": "The data scope determines which records this role can view and manage.",
+      "unavailableAssignments": "These roles or posts are disabled or outside your assignment permissions. Remove them before saving or cancel the changes. IDs {ids}.",
       "blockedGrants": "Saving menu permissions will remove {count} unavailable grants.",
       "selected": "{count} selected",
       "clearSelection": "Clear selection",
@@ -564,9 +571,6 @@
       "saveMenu": "Save menu",
       "permissionFormat": "Enter a complete permission code such as sys:user:list.",
       "details": "Menu details",
-      "chooseNode": "Select a menu to see its details.",
-      "children": "Direct children ({count})",
-      "deleteSelected": "Delete selected ({count})",
       "sortHint": "Lower numbers appear first."
     },
     "icons": {

@@ -11,8 +11,12 @@ export function createResourceApi<T extends Api.Common.RecordData = Api.Common.R
   };
 }
 
-export function fetchPage(path: string, params: Api.Common.PageQuery, signal?: AbortSignal) {
-  return request<Api.Common.Page<Api.Common.RecordData>>({ url: path, params, signal });
+export function fetchPage<T extends Api.Common.RecordData = Api.Common.RecordData>(
+  path: string,
+  params: Api.Common.PageQuery,
+  signal?: AbortSignal
+) {
+  return request<Api.Common.Page<T>>({ url: path, params, signal });
 }
 
 export async function downloadApiFile(

@@ -86,12 +86,11 @@ export const request: StarsRequest = async <T = unknown, R extends ResponseType 
   const auth = useAuthStore();
   let sentSession = session;
   let result = await send<T, R>(config, sentSession);
-  if ((await getSession())?.sessionId !== session.sessionId) return { data: null, error: { canceled: true } };
 
   if (result.error?.status === 401 && result.error.code === 2001) {
     const renewed = await refreshSession(session);
-    if ((await getSession())?.sessionId !== session.sessionId) return { data: null, error: { canceled: true } };
     if (renewed) {
+      if ((await getSession())?.sessionId !== session.sessionId) return { data: null, error: { canceled: true } };
       auth.syncSession(renewed);
       sentSession = renewed;
       result = await send<T, R>(config, sentSession);
@@ -102,6 +101,12 @@ export const request: StarsRequest = async <T = unknown, R extends ResponseType 
   if (current?.sessionId !== session.sessionId) return { data: null, error: { canceled: true } };
 
   const code = result.error?.code;
+  const changesAccess =
+    /^(post|put|patch|delete)$/i.test(config.method ?? '') &&
+    /^\/sys\/(menus|roles|users)(\/|$)/.test(config.url ?? '');
+  if ((!result.error && changesAccess) || result.error?.status === 403 || code === 2004) {
+    auth.invalidateProfile();
+  }
   if ((code === 2000 || code === 2001 || code === 2007) && current.accessToken === sentSession.accessToken) {
     await auth.resetStore(true, sentSession);
   }

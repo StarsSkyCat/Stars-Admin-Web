@@ -27,18 +27,8 @@ export const useRouteStore = defineStore(SetupStoreId.Route, () => {
   const routeHome = ref(import.meta.env.VITE_ROUTE_HOME);
   const constantRoutes = shallowRef<ElegantConstRoute[]>([]);
   const authRoutes = shallowRef<ElegantConstRoute[]>([]);
-  let currentRefresh = '';
+  let syncedProfile: Api.Auth.Profile | null = null;
   let profileRoutesKey = '';
-
-  function markRouteRefresh(location: string) {
-    currentRefresh = location;
-  }
-
-  function isCurrentRouteRefresh(location: string) {
-    const matches = currentRefresh === location;
-    currentRefresh = '';
-    return matches;
-  }
 
   const removeRouteFns: (() => void)[] = [];
 
@@ -97,7 +87,7 @@ export const useRouteStore = defineStore(SetupStoreId.Route, () => {
   function resetStore() {
     useRouteStore().$reset();
     profileRoutesKey = '';
-    currentRefresh = '';
+    syncedProfile = null;
     constantRoutes.value = [];
     authRoutes.value = [];
     resetVueRoutes();
@@ -117,8 +107,10 @@ export const useRouteStore = defineStore(SetupStoreId.Route, () => {
   }
 
   function syncProfileRoutes() {
-    if (!authStore.profile) return false;
-    const eligible = getProfileRoutes(getLocalRoutes().authRoutes, authStore.profile);
+    const { profile } = authStore;
+    if (!profile || profile === syncedProfile) return false;
+    const eligible = getProfileRoutes(getLocalRoutes().authRoutes, profile);
+    syncedProfile = profile;
     const nextKey = JSON.stringify(eligible);
     if (nextKey === profileRoutesKey) return false;
     profileRoutesKey = nextKey;
@@ -189,8 +181,6 @@ export const useRouteStore = defineStore(SetupStoreId.Route, () => {
     initConstantRoute,
     isInitConstantRoute,
     syncProfileRoutes,
-    markRouteRefresh,
-    isCurrentRouteRefresh,
     getSelectedMenuKeyPath
   };
 });

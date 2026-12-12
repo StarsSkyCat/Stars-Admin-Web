@@ -11,6 +11,9 @@ import { useRouteStore } from '../route';
 import { useTabStore } from '../tab';
 import { AUTH_STORAGE_KEY, getSession, updateSession } from './shared';
 
+// 仅用于导航时复用本人菜单，服务端仍逐次校验每个操作的权限。
+const PROFILE_TTL_MS = 15_000;
+
 export const useAuthStore = defineStore(SetupStoreId.Auth, () => {
   const { redirectFromLogin } = useRouterPush(false);
   const session = shallowRef<Api.Auth.Session | null>(null);
@@ -29,12 +32,20 @@ export const useAuthStore = defineStore(SetupStoreId.Auth, () => {
   }));
   let loadingProfile: { sessionId: string; promise: Promise<boolean> } | null = null;
 
+  let profileValidUntil = 0;
+
+  function invalidateProfile() {
+    profileValidUntil = 0;
+  }
+
   function syncSession(updated: Api.Auth.Session | null) {
+    if (updated?.accessToken !== session.value?.accessToken) invalidateProfile();
     if (session.value?.sessionId !== updated?.sessionId && session.value) clearIdentity();
     session.value = updated;
   }
 
   function clearIdentity() {
+    invalidateProfile();
     profile.value = null;
     localStg.remove('globalTabs');
     useTabStore().$reset();
@@ -68,8 +79,13 @@ export const useAuthStore = defineStore(SetupStoreId.Auth, () => {
     }
   }
 
+  async function ensureProfile() {
+    if (profile.value && Date.now() < profileValidUntil) return true;
+    return refreshProfile();
+  }
+
   async function refreshProfile(): Promise<boolean> {
-    const current = await getSession();
+    const current = session.value;
     if (!current) return false;
     if (loadingProfile?.sessionId === current.sessionId) return loadingProfile.promise;
 
@@ -84,6 +100,7 @@ export const useAuthStore = defineStore(SetupStoreId.Auth, () => {
       if (latest?.sessionId !== current.sessionId) return false;
       syncSession(latest);
       profile.value = data;
+      profileValidUntil = Date.now() + PROFILE_TTL_MS;
       return true;
     })();
 
@@ -146,6 +163,7 @@ export const useAuthStore = defineStore(SetupStoreId.Auth, () => {
     return true;
   }
 
+  window.addEventListener('focus', invalidateProfile);
   window.addEventListener('storage', async event => {
     if (event.key !== AUTH_STORAGE_KEY && event.key !== null) return;
     const next = await getSession();
@@ -171,7 +189,9 @@ export const useAuthStore = defineStore(SetupStoreId.Auth, () => {
     logout,
     changePassword,
     resetStore,
+    ensureProfile,
     refreshProfile,
+    invalidateProfile,
     requirePasswordChange,
     syncSession
   };

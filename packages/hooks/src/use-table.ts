@@ -90,11 +90,16 @@ export default function useTable<ResponseData, ApiData, Column, Pagination exten
     }));
   }
 
+  // 连续查询时，只有最后发起的请求可以更新表格和加载状态。
+  let latestRequest = 0;
+
   async function getData() {
+    const request = ++latestRequest;
     try {
       startLoading();
 
       const response = await api();
+      if (request !== latestRequest) return;
 
       const transformed = transform(response);
 
@@ -104,7 +109,7 @@ export default function useTable<ResponseData, ApiData, Column, Pagination exten
 
       await onFetched?.(transformed);
     } finally {
-      endLoading();
+      if (request === latestRequest) endLoading();
     }
   }
 

@@ -2,6 +2,7 @@
 import { computed, reactive, shallowRef } from 'vue';
 import { $t } from '@/locales';
 import { useAuthStore } from '@/store/modules/auth';
+import { isValidPassword } from '@/hooks/business/auth';
 import { useFormRules, useNaiveForm } from '@/hooks/common/form';
 
 interface Props {
@@ -18,7 +19,7 @@ const rules = computed(() => ({
   oldPassword: { required: true, message: $t('form.pwd.required') },
   newPassword: {
     required: true,
-    validator: (_: unknown, value: string) => [...value].length >= 12 && new TextEncoder().encode(value).length <= 72,
+    validator: (_: unknown, value: string) => isValidPassword(value),
     message: $t('stars.auth.passwordLength')
   },
   confirmPassword: useFormRules().createConfirmPwdRule(model.newPassword)

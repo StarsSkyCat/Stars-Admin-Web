@@ -374,7 +374,6 @@
   },
   "stars": {
     "fields": {
-      "id": "ID",
       "username": "用户名",
       "nickname": "昵称",
       "password": "密码",
@@ -395,7 +394,6 @@
       "updatedAt": "更新时间",
       "code": "编码",
       "dataScope": "数据范围",
-      "menuIds": "菜单与按钮",
       "deptIds": "部门",
       "type": "类型",
       "path": "路径",
@@ -432,7 +430,10 @@
       "misfirePolicy": "错过触发时的动作",
       "concurrent": "允许并发",
       "startedAt": "开始时间",
-      "errorCode": "错误码"
+      "errorCode": "错误码",
+      "originalName": "原始文件名",
+      "size": "大小",
+      "mime": "类型"
     },
     "actions": {
       "confirmOperation": "确认执行此操作？",
@@ -442,8 +443,6 @@
       "resetPassword": "重置密码",
       "roles": "分配角色",
       "posts": "分配岗位",
-      "menuGrant": "菜单授权",
-      "scope": "数据范围",
       "batchLimit": "每次最多处理 100 项",
       "refreshCache": "刷新缓存",
       "export": "导出",
@@ -462,7 +461,9 @@
       "cronPreview": "预览触发时间",
       "queued": "任务已投递，请在执行日志查看结果",
       "skipped": "本次任务执行已跳过",
-      "configurePermissions": "设置权限"
+      "configurePermissions": "设置权限",
+      "expandAll": "全部展开",
+      "collapseAll": "全部收起"
     },
     "options": {
       "enabled": "启用",
@@ -528,7 +529,12 @@
       "operationLogs": "操作日志",
       "online": "在线会话",
       "apiReady": "API 已就绪",
-      "apiUnavailable": "API 暂不可用"
+      "apiUnavailable": "API 暂不可用",
+      "shortcuts": "快捷入口",
+      "overview": "账号概览",
+      "menuCount": "已授权菜单",
+      "roleCount": "角色",
+      "permissionCount": "权限码"
     },
     "profile": {
       "account": "账号信息",
@@ -542,6 +548,7 @@
       "scopeTab": "数据范围",
       "menuHint": "目录、页面和按钮独立授权。勾选上级不会自动勾选下级。",
       "scopeHint": "数据范围控制角色可以查询和操作的记录。",
+      "unavailableAssignments": "以下角色或岗位已停用或不在可分配范围内。请核对后移除，或取消本次修改。ID 为 {ids}。",
       "blockedGrants": "有 {count} 项授权已停用或不可用，保存菜单权限时会移除。",
       "selected": "已选 {count} 项",
       "clearSelection": "清空勾选",
@@ -564,9 +571,6 @@
       "saveMenu": "保存菜单",
       "permissionFormat": "请输入完整的权限码，例如 sys:user:list。",
       "details": "菜单详情",
-      "chooseNode": "从菜单树中选择一项查看详情",
-      "children": "直接下级（{count}）",
-      "deleteSelected": "删除选中项（{count}）",
       "sortHint": "数字越小越靠前"
     },
     "icons": {

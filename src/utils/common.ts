@@ -38,6 +38,22 @@ export function translateOptions(options: CommonType.Option<string, App.I18n.I18
 }
 
 /**
+ * Transform a tree to flat options, the depth is rendered as full-width spaces
+ *
+ * @param nodes
+ * @param depth
+ */
+export function transformTreeToOption<T extends Api.Common.RecordData>(
+  nodes: T[],
+  depth = 0
+): CommonType.Option<string, string>[] {
+  return nodes.flatMap(node => [
+    { value: node.id, label: `${'　'.repeat(depth)}${String(node.name ?? node.id)}` },
+    ...transformTreeToOption((node.children ?? []) as T[], depth + 1)
+  ]);
+}
+
+/**
  * Toggle html class
  *
  * @param className

@@ -131,7 +131,18 @@ export function useNaivePaginatedTable<ResponseData, ApiData>(
     onFetched: data => {
       pagination.itemCount = data.total;
       pagination.pageSize = data.pageSize;
+      const lastPage = Math.max(1, Math.ceil(data.total / data.pageSize));
+      if (data.pageNum > lastPage && data.pageNum === pagination.page) {
+        pagination.page = lastPage;
+      }
     }
+  });
+
+  // calculate the total width of the table this is used for horizontal scrolling
+  const scrollX = computed(() => {
+    return result.columns.value.reduce((acc, column) => {
+      return acc + Number(column.width ?? column.minWidth ?? 120);
+    }, 0);
   });
 
   async function getDataByPage(page: number = 1) {
@@ -167,7 +178,8 @@ export function useNaivePaginatedTable<ResponseData, ApiData>(
     ...result,
     getDataByPage,
     pagination,
-    mobilePagination
+    mobilePagination,
+    scrollX
   };
 }
 
@@ -181,6 +193,7 @@ export function useTableOperate<TableData>(
   const operateType = shallowRef<NaiveUI.TableOperateType>('add');
 
   function handleAdd() {
+    editingData.value = null;
     operateType.value = 'add';
     openDrawer();
   }

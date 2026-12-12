@@ -24,9 +24,8 @@ export function createRouteGuard(router: Router) {
       return { name: 'login', query: { redirect: to.fullPath } };
     }
 
-    const alreadyChecked = routes.isCurrentRouteRefresh(to.fullPath);
-    const shouldCheck = !auth.profile || ((!to.meta.constant || to.name === 'not-found') && !alreadyChecked);
-    if (shouldCheck && !(await auth.refreshProfile())) {
+    const protectedPage = !to.meta.constant || to.name === 'not-found';
+    if ((!auth.profile || protectedPage) && !(await auth.ensureProfile())) {
       if (!(await getSession())) return { name: 'login' };
       return to.name === '500' ? true : { name: '500' };
     }
@@ -37,7 +36,6 @@ export function createRouteGuard(router: Router) {
     if (login) return { name: 'root' };
 
     if (routes.syncProfileRoutes()) {
-      routes.markRouteRefresh(to.fullPath);
       return { path: to.path, query: to.query, hash: to.hash, replace: true };
     }
 

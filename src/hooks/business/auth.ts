@@ -1,5 +1,9 @@
 import { useAuthStore } from '@/store/modules/auth';
 
+export function isValidPassword(value: string) {
+  return [...value].length >= 12 && new TextEncoder().encode(value).length <= 72;
+}
+
 export function useAuth() {
   const authStore = useAuthStore();
 
